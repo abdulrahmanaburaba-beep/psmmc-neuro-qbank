@@ -8353,7 +8353,7 @@ function oscFinal(){
     if(foot){ host.insertBefore(v, foot); } else { host.appendChild(v); }
 
     var btn=document.createElement('button');
-    btn.id='tabCards'; btn.type='button'; btn.textContent='Reference'; btn.className='hide';
+    btn.id='tabCards'; btn.type='button'; btn.textContent='Flash cards'; btn.className='hide';
     tabsBar.appendChild(btn);
 
     var loaded=false;
@@ -8377,18 +8377,18 @@ function oscFinal(){
 
     function load(){
       var hostEl=document.getElementById('cardsApp');
-      if(hostEl) hostEl.innerHTML='<div class="card"><div class="empty">Loading reference cards…</div></div>';
+      if(hostEl) hostEl.innerHTML='<div class="card"><div class="empty">Loading flash cards…</div></div>';
       Promise.all([ cardsRpc('reference_cards'), cardsRpc('reference_figures') ])
         .then(function(res){
           var cards=res[0]||[], figs=res[1]||{};
           if(!hostEl) return;
-          if(!cards.length){ hostEl.innerHTML='<div class="empty">No reference cards available yet.</div>'; return; }
+          if(!cards.length){ hostEl.innerHTML='<div class="empty">No flash cards available yet.</div>'; return; }
           hostEl.innerHTML='';
           window.CerebroBanQCards.mount(hostEl, cards, figs);
         })
         .catch(function(e){
           loaded=false;   // let a retry happen on the next click
-          if(hostEl) hostEl.innerHTML='<div class="empty">Could not load reference cards. '+
+          if(hostEl) hostEl.innerHTML='<div class="empty">Could not load flash cards. '+
             String((e&&e.message)||'').replace(/[<>]/g,'')+'</div>';
         });
     }
@@ -8399,7 +8399,7 @@ function oscFinal(){
       var w=document.createElement('div');
       w.style.cssText='background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:12px 0 0;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
       var label=document.createElement('span');
-      function setLabel(){ label.innerHTML='Reference cards are currently <b style="color:'+(live?'var(--ok)':'var(--warn)')+'">'+(live?'LIVE for all residents':'HIDDEN (visible to admins only)')+'</b>'; }
+      function setLabel(){ label.innerHTML='Flash cards are currently <b style="color:'+(live?'var(--ok)':'var(--warn)')+'">'+(live?'LIVE for all residents':'HIDDEN (visible to admins only)')+'</b>'; }
       setLabel();
       var t=document.createElement('button'); t.className='primary';
       t.textContent=live?'Hide from residents':'Show to everyone';
