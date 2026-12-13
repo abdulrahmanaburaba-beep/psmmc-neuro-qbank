@@ -1,2 +1,6 @@
 User-agent: *
-Disallow: /
+Disallow: /Index.html
+Disallow: /CerebrobanQ
+Allow: /
+
+Sitemap: https://cerebrobanq.com/sitemap.xml
