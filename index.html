@@ -1307,9 +1307,9 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2p
 
   <header class="lnav">
     <a class="lbrand" href="#top">
-      <span class="brandmark" role="img" aria-label="Cerebropilot"></span>
+      <span class="brandmark" role="img" aria-label="CerebroPilot"></span>
       <b>CerebrobanQ</b>
-      <span class="lby">by Cerebropilot</span>
+      <span class="lby">by CerebroPilot</span>
     </a>
     <nav class="lnavlinks" aria-label="Sections">
       <a href="#inside">Inside</a>
@@ -1549,7 +1549,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2p
 <div id="app" class="wrap hide">
   <header>
     <div class="top">
-      <h1><span class="brandmark sm" role="img" aria-label="Cerebropilot"></span>CerebrobanQ</h1>
+      <h1><span class="brandmark sm" role="img" aria-label="CerebroPilot"></span>CerebrobanQ</h1>
       <div class="who"><span class="em" id="uemail"></span><button class="themebtn" data-theme-toggle type="button"></button><button id="signout">Sign out</button></div>
     </div>
     <div class="tabs">
@@ -8236,7 +8236,7 @@ function oscFinal(){
     var num = pad(card.id);
     return '<article class="cbq-card" data-id="' + esc(card.id) + '" data-specialty="' + esc(card.specialty) + '">' +
       '<header class="cbq-head"><div>' +
-        '<span class="cbq-eyebrow">CerebroBanQ &middot; High-Yield Neurology</span>' +
+        '<span class="cbq-eyebrow">CerebrobanQ &middot; High-Yield Neurology</span>' +
         '<h2 class="cbq-title">' + esc(card.title) + '</h2>' +
         '<span class="cbq-specialty">' + esc(card.specialty) + '</span>' +
       '</div><div class="cbq-head-r">' +
@@ -8542,6 +8542,7 @@ function oscFinal(){
   border-radius:5px;background:var(--lib-q-pill);color:var(--lib-q-ink);text-decoration:none;cursor:pointer;
   vertical-align:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lib-article a.qref:hover{outline:2px solid var(--accent);text-decoration:none}
+.lib-article .qref-sample{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin:0 1px;border-radius:5px;background:var(--lib-q-pill);color:var(--lib-q-ink);vertical-align:1px;white-space:nowrap;opacity:.8;cursor:default}
 .lib-article .crref{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin:0 1px;
   border-radius:5px;background:var(--lib-cr-pill);color:var(--lib-cr-ink);vertical-align:1px;white-space:nowrap}
 .lib-article .gap{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1;padding:3px 5px;
@@ -9506,6 +9507,167 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
     }catch(e){}
   }
   go();
+})();
+</script>
+
+<script>
+/* ============================================================================
+   Owner control panel (v1, 15 Dec 2026)
+   ----------------------------------------------------------------------------
+   One "Control panel" tab, shown ONLY when the signed-in account is the owner
+   (OWNER_EMAILS) AND has the admin role. For that account the scattered admin
+   tabs (Residents, Consultants, Questions, Reports, Business, Cohort) leave the
+   tab bar and are reached from grouped tiles here instead. Every other admin
+   keeps the old tab bar unchanged.
+   Security note: this is a convenience layer only. Every admin action is still
+   authorised server-side (is_admin() inside each RPC), so hiding or showing a
+   tile never grants anything.
+   Self-contained: it reuses the existing tab buttons (it clicks them), so no
+   existing view or handler changes.
+   ========================================================================== */
+(function(){
+  'use strict';
+  var OWNER_EMAILS = ['abdulrahman.aburaba@gmail.com'];
+  var ADMIN_TABS = ['tabAdmin','tabConsultants','tabQuestions','tabReports','tabBiz','tabMyres'];
+  var CSS = ''
+  + '#viewCP{padding:18px 0 40px}'
+  + '#viewCP .cp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}'
+  + '#viewCP h2{margin:0;font-size:22px;letter-spacing:-.01em}'
+  + '#viewCP .cp-sub{color:var(--dim);font-size:13.5px;margin-top:4px}'
+  + '#viewCP .cp-group{margin:18px 0 6px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}'
+  + '#viewCP .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}'
+  + '#viewCP .cp-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;min-height:84px}'
+  + '#viewCP .cp-tile:hover{border-color:var(--accent);outline:none}'
+  + '#viewCP .cp-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}'
+  + '#viewCP .cp-tile b{font-size:15px;font-weight:650;display:flex;align-items:center;gap:8px}'
+  + '#viewCP .cp-tile span{font-size:12.5px;color:var(--dim);line-height:1.35}'
+  + '#viewCP .cp-tile .cp-badge{font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;background:var(--bad);color:#fff}'
+  + '#viewCP .cp-health{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px}'
+  + '#viewCP .cp-row{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}'
+  + '#viewCP .cp-row:first-of-type{border-top:0}'
+  + '#viewCP .cp-dot{width:10px;height:10px;border-radius:50%;margin-top:5px}'
+  + '#viewCP .cp-ok{background:var(--ok)} #viewCP .cp-warn{background:var(--warn)} #viewCP .cp-bad{background:var(--bad)}'
+  + '#viewCP .cp-row small{display:block;color:var(--dim);font-size:12px;margin-top:2px;word-break:break-word}'
+  + '#viewCP .cp-n{font-variant-numeric:tabular-nums;font-weight:700}'
+  + '#viewCP .cp-actions{display:flex;gap:8px;flex-wrap:wrap}'
+  + '#viewCP details.cp-run{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 14px}'
+  + '#viewCP details.cp-run summary{cursor:pointer;font-weight:650}'
+  + '#viewCP details.cp-run li{margin:6px 0;font-size:13.5px;color:var(--ink)}'
+  + '#tabCP.on, #tabCP.cp-in{color:var(--ink);font-weight:620}';
+
+  var GROUPS = [
+    { title:'People', tiles:[
+      { tab:'tabAdmin', name:'Residents', desc:'Roster, subscriptions, pause or remove, sign-in limits' },
+      { tab:'tabConsultants', name:'Consultants', desc:'Consultant accounts and their assigned residents' },
+      { tab:'tabMyres', name:'Cohort', desc:'Who is dormant, slipping or behind pace' } ]},
+    { title:'Content', tiles:[
+      { tab:'tabQuestions', name:'Questions', desc:'Edit, add or retire bank questions' },
+      { tab:'tabReports', name:'Reports', desc:'Residents’ reported questions to review', badge:true },
+      { tab:'tabLibrary', name:'Library', desc:'Reading section, publish switch and reading report' },
+      { tab:'tabCards', name:'Flash cards', desc:'Cards section and its publish switch' },
+      { tab:'tabOsce', name:'OSCE', desc:'Case practice and its publish switch' } ]},
+    { title:'Business', tiles:[
+      { tab:'tabBiz', name:'Business', desc:'Payments, plans, promo codes and revenue' } ]}
+  ];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function isOwner(){
+    var sep=$('adminSep'), em=$('uemail');
+    if(!sep || sep.classList.contains('hide') || !em) return false;
+    return OWNER_EMAILS.indexOf(String(em.textContent||'').trim().toLowerCase())>=0;
+  }
+
+  var installed=false, view=null, btn=null;
+  function hideAppViews(){
+    Array.prototype.forEach.call(document.querySelectorAll('[id^="view"]'),function(e){ if(e.id!=='viewCP') e.classList.add('hide'); });
+    ['practiceBar','kbhint'].forEach(function(id){ var e=$(id); if(e) e.classList.add('hide'); });
+  }
+  function open(){
+    hideAppViews(); view.classList.remove('hide');
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){ x.classList.toggle('on', x===btn); });
+    render(); window.scrollTo(0,0); try{ btn.blur(); }catch(e){}
+  }
+  function go(tabId){
+    var t=$(tabId); if(!t) return;
+    view.classList.add('hide');
+    t.click();                        // reuse the section's own handler
+    btn.classList.add('cp-in');      // keep the panel tab lit while inside an admin section
+  }
+
+  function tileHTML(t){
+    var exists=!!$(t.tab);
+    if(!exists) return '';
+    var badge=t.badge?'<span class="cp-badge hide" id="cpRepBadge"></span>':'';
+    return '<button type="button" class="cp-tile" data-go="'+t.tab+'"><b>'+esc(t.name)+badge+'</b><span>'+esc(t.desc)+'</span></button>';
+  }
+
+  function render(){
+    var h='<div class="cp-head"><div><h2>Control panel</h2><div class="cp-sub">Everything that only you manage, in one place. Learner tabs stay in the bar above.</div></div>'
+      + '<div class="cp-actions"><button type="button" class="primary" id="cpRun">Run full check now</button></div></div>';
+    GROUPS.forEach(function(g){
+      var tiles=g.tiles.map(tileHTML).join('');
+      if(tiles) h+='<div class="cp-group">'+esc(g.title)+'</div><div class="cp-grid">'+tiles+'</div>';
+    });
+    h+='<div class="cp-group">Health checks</div><div class="cp-health" id="cpHealth"><div class="cp-sub">Loading checks…</div></div>';
+    h+='<details class="cp-run"><summary>How to fix what the checks find (runbook)</summary><ol>'
+      + '<li><b>Open reports</b> — Reports tile: read each against the question; fix the stem, options or explanation, then resolve with a note. Snapshot first: <code>select make_backup_snapshot(\'reason\')</code>.</li>'
+      + '<li><b>Library chips pointing at a missing, hidden or merged question</b> — re-point the chip to the keeper question or remove it; the chip must sit right after the highlighted point it tests.</li>'
+      + '<li><b>Legend example chips that are clickable</b> — the legend chip must be the grey ★Q0000 sample, never a real question link.</li>'
+      + '<li><b>Unlabelled chip rows</b> — a row of chips with no highlighted point must read “Bank and source questions on this section:”, or the chips must move onto the fact they test.</li>'
+      + '<li><b>Chapter structure</b> — every chapter: header with legend, Exam snapshot, numbered sections, Recall loop, References. Landmark-trial appendices are exempt.</li>'
+      + '<li><b>Question stems that start “The same…”</b> — the lead-in question was merged away; rewrite the stem as a standalone vignette.</li>'
+      + '<li><b>Answer letter not in options / not four options</b> — fix in the Questions tile before anything else; learners can see this one.</li>'
+      + '<li><b>Sign-in codes not arriving</b> — check Brevo credits first, then the per-address hourly cap.</li>'
+      + '</ol></details>';
+    view.innerHTML=h;
+    Array.prototype.forEach.call(view.querySelectorAll('[data-go]'),function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-go')); }); });
+    $('cpRun').addEventListener('click',function(){ loadHealth(true); });
+    loadHealth(false); loadBadge();
+  }
+
+  function loadBadge(){
+    var sb=window.sb, b=$('cpRepBadge'); if(!sb||!b) return;
+    sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open').then(function(r){
+      var n=r&&r.count; if(n){ b.textContent=n; b.classList.remove('hide'); } else b.classList.add('hide');
+    });
+  }
+
+  function loadHealth(run){
+    var box=$('cpHealth'), sb=window.sb; if(!box||!sb) return;
+    box.innerHTML='<div class="cp-sub">'+(run?'Running all checks…':'Loading checks…')+'</div>';
+    sb.rpc('admin_health',{ p_record: !!run }).then(function(r){
+      if(r.error){ box.innerHTML='<div class="cp-sub">Health checks are not available yet ('+esc(r.error.message)+').</div>'; return; }
+      var d=r.data||{}, rows='';
+      (d.checks||[]).forEach(function(c){
+        var cls=c.count===0?'cp-ok':(c.severity==='high'?'cp-bad':'cp-warn');
+        var ex=(c.examples&&c.examples.length)?'<small>'+esc(c.examples.slice(0,12).join(', '))+(c.count>12?' …':'')+'</small>':'';
+        rows+='<div class="cp-row"><span class="cp-dot '+cls+'"></span><div>'+esc(c.label)+'<small>'+esc(c.area)+(c.fix?' · '+esc(c.fix):'')+'</small>'+ex+'</div><span class="cp-n">'+(c.count===0?'OK':c.count)+'</span></div>';
+      });
+      var when=d.checked_at?new Date(d.checked_at).toLocaleString():'';
+      var last=d.last_auto_run?(' · last automatic run '+new Date(d.last_auto_run).toLocaleString()):'';
+      box.innerHTML='<div class="cp-sub">Checked '+esc(when)+esc(last)+'</div>'+rows;
+    });
+  }
+
+  function install(){
+    if(installed || !isOwner()) return;
+    var tabsBar=document.querySelector('.tabs'); if(!tabsBar) return;
+    installed=true;
+    var st=document.createElement('style'); st.id='cp-css'; st.textContent=CSS; document.head.appendChild(st);
+    var host=$('app')||document.body;
+    view=document.createElement('div'); view.id='viewCP'; view.className='hide';
+    var foot=host.querySelector('.appfoot'); if(foot) host.insertBefore(view,foot); else host.appendChild(view);
+    btn=document.createElement('button'); btn.id='tabCP'; btn.type='button'; btn.textContent='Control panel';
+    var sep=$('adminSep'); if(sep && sep.parentNode===tabsBar) tabsBar.insertBefore(btn, sep); else tabsBar.appendChild(btn);
+    btn.addEventListener('click',open);
+    tabsBar.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b && b!==btn){ view.classList.add('hide'); btn.classList.remove('on'); if(e.isTrusted) btn.classList.remove('cp-in'); } });
+    // tidy the bar for the owner: admin-only tabs now live inside the panel
+    function tidy(){ ADMIN_TABS.forEach(function(id){ var t=$(id); if(t) t.style.display='none'; }); if(sep) sep.style.display='none'; }
+    tidy(); setTimeout(tidy,1500); setTimeout(tidy,5000);
+  }
+  // sign-in can happen long after page load, so keep a cheap watch until the owner appears
+  var iv=setInterval(function(){ install(); if(installed) clearInterval(iv); },1500);
 })();
 </script>
 
