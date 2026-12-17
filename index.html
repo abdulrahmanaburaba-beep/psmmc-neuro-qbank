@@ -4304,6 +4304,12 @@ async function renderSubCard(){
 }
 
 // ------------------------------------------------------------ pay / renew
+// 17 Dec 2026: Tap card payments are down on Tap's side. While this is false the
+// plan buttons choose a plan for a bank transfer instead of opening Tap, and the
+// buyer uploads a receipt that the owner approves by hand. Set back to true once
+// Tap is restored and the old checkout returns unchanged.
+const CARD_PAYMENTS_ON = false;
+const BANK = { bank: 'Al Rajhi Bank', name: 'CerebroPilot', iban: 'SA1280000203608016301090' };
 // One screen, used from two places: the sign-in page for somebody who is not on
 // the list yet, and from inside the bank for a resident whose time is running out.
 async function openPay(email, why){
@@ -4332,6 +4338,10 @@ async function openPay(email, why){
       <p class="lede">${why === 'renew'
         ? 'Renewing early costs you nothing — the new period starts the day your current one ends.'
         : 'Full access to every question, with answers and explanations.'}</p>
+      ${CARD_PAYMENTS_ON ? '' : '<div class="msg err" style="margin:0 0 12px">'
+        + 'Card payments are temporarily unavailable. To subscribe, email '
+        + '<a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a>, '
+        + 'or pay by bank transfer below and upload your receipt.</div>'}
       <div class="two" style="margin-bottom:10px">
         <div><label for="payFirst">First name</label>
           <input id="payFirst" maxlength="60" placeholder="First name" value="${esc(first)}"></div>
@@ -4341,8 +4351,11 @@ async function openPay(email, why){
       <label for="payEmail">Your email address</label>
       <input id="payEmail" type="email" maxlength="200" placeholder="name@example.com" value="${esc(email||'')}">
       ${why === 'renew' ? '' : '<div class="priv" style="margin-top:8px;padding-top:0;border:0">'
-        + 'Your access is created automatically the moment the payment goes through — '
-        + 'then request a sign-in link with this same address.</div>'}
+        + (CARD_PAYMENTS_ON
+          ? 'Your access is created automatically the moment the payment goes through — '
+            + 'then request a sign-in link with this same address.'
+          : 'Your access is switched on as soon as your transfer is confirmed — '
+            + 'then sign in with this same address.') + '</div>'}
       <label class="agree" for="payAgree">
         <input type="checkbox" id="payAgree">
         <span>I have read and agree to the
@@ -4351,7 +4364,7 @@ async function openPay(email, why){
           <span style="display:block;color:var(--faint);margin-top:3px">Both are published in Arabic
             and English — تُنشر السياستان بالعربية والإنجليزية.</span></span>
       </label>
-      <div style="margin-top:12px">
+      <div style="margin-top:12px${CARD_PAYMENTS_ON ? '' : ';display:none'}">
         <label for="payPromo">Discount code <span style="color:var(--faint);font-weight:400">(optional)</span></label>
         <div class="row" style="margin-top:4px">
           <input id="payPromo" maxlength="40" placeholder="Enter a code"
@@ -4360,12 +4373,32 @@ async function openPay(email, why){
         </div>
         <div id="payPromoMsg" style="font-size:12px;margin-top:5px;min-height:16px;color:var(--dim)"></div>
       </div>
+      ${CARD_PAYMENTS_ON ? '' : '<div style="font-size:13px;font-weight:600;margin-top:14px">Choose a plan</div>'}
       <div style="display:flex;flex-direction:column;gap:8px;margin:14px 0">${cards}</div>
+      ${CARD_PAYMENTS_ON ? '' : `
+      <div id="payBank" class="hide" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px">
+        <div style="font-weight:650;margin-bottom:8px">Pay by bank transfer</div>
+        <div style="font-size:13px;line-height:1.7">
+          <div><span style="color:var(--dim)">Amount:</span> <b id="payBankAmt"></b></div>
+          <div><span style="color:var(--dim)">Bank:</span> ${esc(BANK.bank)}</div>
+          <div><span style="color:var(--dim)">Beneficiary:</span> ${esc(BANK.name)}</div>
+          <div><span style="color:var(--dim)">IBAN:</span>
+            <b style="font-family:ui-monospace,monospace;letter-spacing:.02em;word-break:break-all">${esc(BANK.iban)}</b></div>
+        </div>
+        <button id="payBankCopy" type="button" style="margin-top:8px">Copy IBAN</button>
+        <label for="payReceipt" style="display:block;margin-top:14px">Transfer receipt
+          <span style="color:var(--faint);font-weight:400">(photo or PDF, up to 5 MB)</span></label>
+        <input id="payReceipt" type="file" accept="image/*,application/pdf" style="margin-top:6px;width:100%">
+        <button id="paySend" type="button" class="primary" style="width:100%;margin-top:12px">Send receipt</button>
+      </div>`}
       <div id="payMsg" class="msg info hide"></div>
       <button id="payCancel" style="width:100%;margin-top:4px">Cancel</button>
-      <div class="priv">Payment is handled by Tap, who are licensed for card payments in Saudi
-        Arabia. Visa, Mastercard, mada and Apple Pay are all accepted. No card details are
-        entered on this site or stored by it.</div>
+      <div class="priv">${CARD_PAYMENTS_ON
+        ? 'Payment is handled by Tap, who are licensed for card payments in Saudi '
+          + 'Arabia. Visa, Mastercard, mada and Apple Pay are all accepted. No card details are '
+          + 'entered on this site or stored by it.'
+        : 'Transfer the amount for your plan to the account above, then upload the receipt. '
+          + 'Your access is switched on once the transfer is confirmed, and you will get an email.'}</div>
     </div>`;
   document.body.appendChild(box);
 
@@ -4434,6 +4467,8 @@ async function openPay(email, why){
   // Clearing the box puts the full prices back rather than leaving a stale discount.
   promoEl.oninput = () => { if (!promoEl.value.trim()) priceOnCards(); };
 
+  if (!CARD_PAYMENTS_ON){ wireTransfer(box, plans, why, agree, say); return; }
+
   box.querySelectorAll('.payplan').forEach(b => b.onclick = async () => {
     const addr = box.querySelector('#payEmail').value.trim();
     const fn = box.querySelector('#payFirst').value.trim();
@@ -4473,6 +4508,77 @@ async function openPay(email, why){
       syncAgree();
     }
   });
+}
+
+// Bank-transfer path, used while CARD_PAYMENTS_ON is false. The price shown is the
+// plan's; the server reads the same price again from payment_plans and grants
+// nothing - the owner checks the money arrived and approves each request by hand.
+function wireTransfer(box, plans, why, agree, say){
+  let chosen = null;
+  const panel = box.querySelector('#payBank');
+  box.querySelectorAll('.payplan').forEach(b => b.onclick = () => {
+    if (!agree.checked){ say('Please read and accept the refund policy and terms first.', 'err'); return; }
+    chosen = plans.find(p => p.code === b.dataset.plan) || null;
+    box.querySelectorAll('.payplan').forEach(x => {
+      x.style.outline = (x === b) ? '2px solid var(--accent)' : '';
+    });
+    if (!chosen) return;
+    box.querySelector('#payBankAmt').textContent = money(chosen.amount, chosen.currency)
+      + ' (' + chosen.label + ')';
+    panel.classList.remove('hide');
+    box.querySelector('#payMsg').classList.add('hide');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  box.querySelector('#payBankCopy').onclick = async () => {
+    const btn = box.querySelector('#payBankCopy');
+    try { await navigator.clipboard.writeText(BANK.iban); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = BANK.iban; }
+    setTimeout(() => { btn.textContent = 'Copy IBAN'; }, 2000);
+  };
+  let SENDING = false;
+  box.querySelector('#paySend').onclick = async () => {
+    if (SENDING) return;
+    const addr = box.querySelector('#payEmail').value.trim();
+    const fn = box.querySelector('#payFirst').value.trim();
+    const ln = box.querySelector('#payLast').value.trim();
+    const file = (box.querySelector('#payReceipt').files || [])[0];
+    if (!agree.checked){ say('Please read and accept the refund policy and terms first.', 'err'); return; }
+    if (!fn || !ln){ say('Please give your first and last name — they go on your account.', 'err'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)){ say('Please enter a valid email address.', 'err'); return; }
+    if (!chosen){ say('Please choose a plan.', 'err'); return; }
+    if (!file){ say('Please attach your transfer receipt.', 'err'); return; }
+    if (file.size > 5 * 1024 * 1024){ say('The receipt must be 5 MB or smaller.', 'err'); return; }
+    SENDING = true;
+    const btn = box.querySelector('#paySend');
+    btn.disabled = true;
+    say('Sending your receipt…');
+    try {
+      const { error: cErr } = await sb.rpc('record_policy_consent',
+        { p_email: addr, p_version: POLICY_VERSION });
+      if (cErr) throw new Error(/out of date/i.test(cErr.message || '')
+        ? 'This page is out of date. Reload it, read the current policy, and try again.'
+        : 'Your agreement could not be recorded. Try again in a moment.');
+      const fd = new FormData();
+      fd.append('email', addr); fd.append('first', fn); fd.append('last', ln);
+      fd.append('plan', chosen.code); fd.append('receipt', file);
+      const r = await fetch(FN + 'transfer-request', {
+        method: 'POST', headers: { apikey: SUPABASE_KEY }, body: fd
+      });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'That did not go through. Please try again.');
+      try { localStorage.setItem('qbank.payEmail', addr); } catch (e) {}
+      panel.classList.add('hide');
+      box.querySelectorAll('.payplan').forEach(x => x.disabled = true);
+      say('Thank you — your receipt has been received (reference #' + j.id + '). '
+        + 'Your access will be switched on once the transfer is confirmed, and you will get an email at '
+        + addr + '.', 'good');
+      box.querySelector('#payCancel').textContent = 'Close';
+    } catch (e) {
+      say(e.message, 'err');
+      btn.disabled = false;
+      SENDING = false;
+    }
+  };
 }
 
 // Tap sends the resident back here with ?paid=1&tap_id=chg_xxx. The id is only a
