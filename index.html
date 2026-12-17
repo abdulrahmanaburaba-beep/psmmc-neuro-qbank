@@ -4553,17 +4553,24 @@ function wireTransfer(box, plans, why, agree, say){
     btn.disabled = true;
     say('Sending your receipt…');
     try {
-      const { error: cErr } = await sb.rpc('record_policy_consent',
-        { p_email: addr, p_version: POLICY_VERSION });
-      if (cErr) throw new Error(/out of date/i.test(cErr.message || '')
-        ? 'This page is out of date. Reload it, read the current policy, and try again.'
-        : 'Your agreement could not be recorded. Try again in a moment.');
+      // One request carries the agreement and the receipt together; the server
+      // records the consent at the live policy version before storing anything.
+      // A phone returning from its photo picker sometimes drops the first request,
+      // so a network failure (not a refusal) is retried once.
       const fd = new FormData();
       fd.append('email', addr); fd.append('first', fn); fd.append('last', ln);
-      fd.append('plan', chosen.code); fd.append('receipt', file);
-      const r = await fetch(FN + 'transfer-request', {
+      fd.append('plan', chosen.code); fd.append('policy', POLICY_VERSION);
+      fd.append('receipt', file);
+      const send = () => fetch(FN + 'transfer-request', {
         method: 'POST', headers: { apikey: SUPABASE_KEY }, body: fd
       });
+      let r;
+      try { r = await send(); }
+      catch (netErr) {
+        await new Promise(ok => setTimeout(ok, 1500));
+        try { r = await send(); }
+        catch (e2) { throw new Error('Connection problem — please check your internet and press Send receipt again.'); }
+      }
       let j = null; try { j = await r.json(); } catch (e) {}
       if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'That did not go through. Please try again.');
       try { localStorage.setItem('qbank.payEmail', addr); } catch (e) {}
