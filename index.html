@@ -8655,6 +8655,8 @@ function oscFinal(){
   border-radius:5px;background:var(--lib-q-pill);color:var(--lib-q-ink);text-decoration:none;cursor:pointer;
   vertical-align:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lib-article a.qref:hover{outline:2px solid var(--accent);text-decoration:none}
+.lib-article a.chref{color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;cursor:pointer}
+.lib-article a.chref:hover{text-decoration-style:solid}
 .lib-article .qref-sample{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin:0 1px;border-radius:5px;background:var(--lib-q-pill);color:var(--lib-q-ink);vertical-align:1px;white-space:nowrap;opacity:.8;cursor:default}
 .lib-article .crref{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;margin:0 1px;
   border-radius:5px;background:var(--lib-cr-pill);color:var(--lib-cr-ink);vertical-align:1px;white-space:nowrap}
@@ -9389,11 +9391,19 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
       art.addEventListener('click',function(e){
         var a=e.target.closest('a.qref');
         if(a){ e.preventDefault(); hideTip(); openQuestion(a.getAttribute('data-uid'), a); return; }
+        var ch=e.target.closest('a.chref');
+        if(ch){ e.preventDefault(); hideTip(); flushBeat(); S.chBack={ id:c.id, title:c.title, y:window.scrollY }; openChapter(ch.getAttribute('data-ch')); return; }
         var t=e.target.closest('abbr[title],.crref[title],.caref[title],.gap[title]');
         if(t){ e.preventDefault(); showTip(t); return; }
         if(TTS.isOpen()){ var blk=e.target.closest('h1,h2,h3,h4,p,li,tr,dt,dd'); while(blk && art.contains(blk)){ if(TTS.startAt(blk)) break; blk=blk.parentElement && blk.parentElement.closest('h1,h2,h3,h4,p,li,tr,dt,dd'); } }
       });
 
+      if(S.chBack && S.chBack.id!==c.id){
+        var cb=S.chBack; S.chBack=null;
+        var cbar=el('div','lib-adminbar','<span>Opened from a cross-reference.</span><button type="button" class="primary" id="libChBack">← Back to '+esc(cb.title)+'</button>');
+        art.parentNode.insertBefore(cbar, art);
+        document.getElementById('libChBack').addEventListener('click',function(){ flushBeat(); openChapter(cb.id, cb.y); });
+      } else S.chBack=null;
       renderDone();
       if(restoreY!=null){ window.scrollTo(0, restoreY); }
       else if(c.last_anchor && !c.read_at && document.getElementById(c.last_anchor)){
