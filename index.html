@@ -8891,7 +8891,18 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
     function buildMenu(){
       var m=el('div'); m.id='libMenu'; m.setAttribute('role','menu');
       m.appendChild(el('div','lib-head','Library'));
-      var subs=(S.catalog&&S.catalog.subjects)||defaultSubjects();
+      // 22 Dec 2026: the catalogue is fetched once at start-up, and that first fetch can
+      // run before sign-in has finished, fail quietly and leave the menu on the built-in
+      // placeholder list (only Movement "Ready", the rest "Coming soon"). Never show that
+      // list: fetch the real catalogue now and rebuild the open menu when it arrives.
+      if(!S.catalog){
+        var wait=el('div','lib-mi'); wait.innerHTML='<span class="lib-mt">Loading the Library…</span>';
+        m.appendChild(wait);
+        loadCatalog().then(function(){ if(menu){ closeMenu(); openMenu(); } })
+          .catch(function(){ wait.innerHTML='<span class="lib-mt">The Library could not be loaded. Tap Library to try again.</span>'; });
+        return m;
+      }
+      var subs=S.catalog.subjects||[];
       subs.forEach(function(s){
         var it=el('button','lib-mi'); it.type='button'; it.setAttribute('role','menuitem');
         var ready = s.status==='ready';
