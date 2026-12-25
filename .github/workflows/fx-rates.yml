@@ -1,0 +1,40 @@
+name: Refresh exchange rates
+
+# cerebrobanq.com shows visitors outside Saudi Arabia an estimate of each plan in their
+# own currency. It is display only - Tap always charges SAR. Currencies pegged to the US
+# dollar are fixed numbers inside index.html; the floating ones are read from fx.json,
+# which this job rewrites once a week from a public-domain rate feed.
+#
+# If this job ever stops or goes red, nothing breaks: the page ignores an fx.json that
+# is more than 45 days old and shows those visitors US dollars instead, which cannot
+# drift against the riyal. No secrets are used. All checks are in .github/fx_refresh.py.
+
+on:
+  schedule:
+    - cron: '41 3 * * 1'       # Mondays 03:41 UTC
+  workflow_dispatch:           # and a "Run workflow" button, any time
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fx-rates
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch, check and write fx.json
+        run: python3 .github/fx_refresh.py
+
+      - name: Commit if the rates changed
+        run: |
+          git config user.name  'fx-rates'
+          git config user.email 'fx-rates@users.noreply.github.com'
+          git add fx.json
+          git commit -m 'fx rates' || exit 0
+          git pull --rebase
+          git push
