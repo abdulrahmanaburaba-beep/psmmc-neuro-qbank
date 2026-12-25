@@ -1374,10 +1374,6 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
 #gate .lx-hs-app{position:relative;display:block}
 #gate .lx-hs-app .ag-tile{width:100%;aspect-ratio:1}
 #gate .lx-hs-app em{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;color:#E9EDF5;font-style:normal;font-size:8.5px;font-weight:500;white-space:nowrap}
-#gate .lx-applink{appearance:none;position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:14px 0 0;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--dim);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
-#gate .lx-applink .ag-tile{flex:none;width:26px;height:26px}
-#gate .lx-applink b{color:var(--accent);font-weight:600}
-#gate .lx-applink:hover b{text-decoration:underline;text-underline-offset:3px}
 #gate .lx-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:1500px}
 #gate .lx-plan{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px 28px 30px;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel);
   transform-style:preserve-3d;transition:transform .6s var(--ease-out),box-shadow .3s}
@@ -1450,7 +1446,6 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
 #gate .lx-app{grid-template-columns:minmax(0,1fr);padding:0 28px}
 #gate .lx-app-copy{padding:30px 0 0}
 #gate .lx-hs{justify-self:center;padding-top:24px}
-#gate .lx-applink{justify-self:center}
 }
 @media (max-width:640px){
 #gate .lx-wrap{padding:0 16px}
@@ -1845,6 +1840,9 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
   #cbqAppGuide,#cbqAppGuide::backdrop{transition-duration:.1s}
   #cbqAppGuide .ag-ink{transition:none}
 }
+
+/* the footer link steps aside while the banner is already saying the same thing */
+#app:has(#agBar:not([hidden])):not(:has(#viewPractice.hide)) .ag-footlink,.cbqa:has(#agBar:not([hidden])) .ag-footlink{display:none}
 /* The turning 3D logo, top left. At rest it is the front view (inline, so it is there at first paint); the strip of
    60 turning frames is fetched afterwards and only where motion is on. */
 .g-logo3d{display:block;flex:none;width:40px;height:40px;background:url(data:image/webp;base64,UklGRngRAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSEoHAAARb6AgbQMWz0L3IiLkhXdN2gDf+/+LG0me3buMgd27GsZIXsaWfIyRvIyWsscUycfQGynHaClzTJYyx2QpPcvgZd61NMy/PwKV2K56P5rfz046uoj+TwD/Xw6a163Yvlb5O359Mf6Z12TX5W3/WZr8zm/fdR06n3DV8PO12/bLpfF3qulLxpN7btNfqf7vu++k2OZVv/ZNNbzhtvyLOn4dEAE/Mddw/214RP3FjFXIP6bhvivbqfRHSM/2EvCvOm1cUb7QN5HOq5Cl+BcdZVfztP4YS3taW8JH9C1XMtAhyzvVNFvGs4bmVcyc1lbgYpcVOwv3ruBRvZ9Vi/4q7Gv7UvnCPVbbXonC0aVuGZqJX/3Utz/zQ1DcgN//5rf/9wcTvcq1y8z9IED+nPEvRl8xvpkBPOXwEgeGBpA/Z/qB4sajpn8p6lY2Vzv3lwAeUw3/Uzo5314YPhX5AMCp/ZW62gQ6lZ9yXKcz0+CwRq/0004yYMdQW+WLjgC+6AcLm8COGurAvtvPuAFw4cYqcx+M5uHOape40G3ii2m3GkaH7q3QM9SAntv7rsPzb+FIW9z6CziycWoG5GWoLfuCuwBHrj1unX1Ds2fIdiqb9Fw/sA1QuL7s3I3o2PpJgEOdZNU4X2iLvHpFx83o0P6SvLIenYWsmMCO+tbF8ItqHcotyq2oU02XDBwTF1OKMfBr/26o9hb+3A8Biy3m/YiZjdTjbifmU4oJ8bkG+8TlFvNR4gk3UoUb0WMGTs2igWojyqstFj4Y7dtPLWwCnVIbT9iKmOkecc+NvHKSAR3HiY4hA77ky64f+nDiWDcSX7A18GUfBJibRQNHAAt/3+G7HCUOtJm48Hue8/XVOCpsRUf2gX1DV4cL16KuIYt2HBZam9sCHnc9OnYLODU8quMnHWVA7oT43Idm+uaZDwOHbkWFG8BCK+13K38JoBpHjxlqhYbKETCwH81sQ1f15ottntJfBMoR8K/6Vg6nM9UadBxGpQ048HnHGXBLvQmLEXxFvR+yzsKbtoByAuRag8e9cAT0KtU3RY+ohgZwat8NYB6AjgE4UW1CYfh05bQ2H+YLw7d0DzqVE7eAmTXoOQHOtHKU9Zw06JU+NBsdOmnwy5UNnjboNlDYgIEjoNC/1H9+1jZw6Gg+KlwDbvnj/64/rH3gzBbsO0xMmakjgLyymlQTgLxUx5SJE9tw4B5w5pidSh+OuFDdjjhRW8wST7gGh+6Sc+IIPjS3nTiLthIHhjfAuTcS63Dk+A+rtcedAkfWE0W0nejZJtrsffsHz6JC9cahNqNaYh5NErgGeena46q7UEUPH+lexuOpgS/pC7ZT6/AlXftCZI151HhcDd+u/LO7gXN/Tf/AIfC2v/Wf/v5FdXMnChmHjj70Xo5d/n4+4rhjyEt/lL+sXPoKvv7DT/sW2HcEnDipUn5aH6Sa8KT+g0tf8JXAqWswcJIY9/7u778R6TijHNEpTX7m0//4utNEYRt2DMCxNqDrpFJbRPyuGi6sAWXiwhZ0NYPH9a3AwrgFixHsGI+BQ90EZjYg1wYcaWjAhf7f3N3UmeOF7kE+13WgtAaUtmGgTn7g9/XD2UBrUV7Z7Fxou/Os2oSOAWDuBnRMfxg4d53FkEP7kF+YzmDHSXTuFjBPjDPg0G3mQ05tAd0yMQIOHEan9oETrbQNkFcjZkNmE+JbauUN4HH70eOOgX19XzUkeR6iajvBPLyrsg2cuRUdGDJgYXAj9YS12bDjZuoJZ04AZq5HPW0Ct9T3vP2lNnBkfTbs2QJ2/re2rz4E5JXNiMpNgJnxNrAfDawDx8aTDBholriwH/Wq6AYwSNWAkyi0AB53TPLESUQRbSZqUR04jnaJC/upI21E55O/rUIDOIh2bAEHhj+bJfLSzVRXNxNTFjcAHg8sRl03AM5GnCf2tZli4V5UWKu2omJEOaLajb4wzct+9KRTlp5qDTj1AbeBTtXPqymzUItCzxvRwt1lB7oJfME9J8CX3exp/dS3Amfhi24CO7qxLK8cAQPVN/N7Wj/U9QPDffSqUNoEntLaMgptAqXpIYXu5gv9n0qdAnnpHiseaB94ckm7V6mNW6bfChzpxip5aahDp0z8Es+o7nKRCHVgbqitwpP648Ct6OarvqaLsb7/VV+P3gIcaJ+VexoawIUaKh0WW3MN31FHAHNtrUahu0C3NNkutg5MThvAozrkkgO1BeyU0QcotngmCi2gU+r6ZSh0nAHdb1TT9xHlH6v8v3sAntYxl+6pHyDOM6DYBfI7iB9R1y7HU+r9UXIxZXmv1D2usFNqaC2rXNada2hcBQfqtJnqGJZ0Z+pbuNqn1XBfgnKc6s3VIVecz1R/PouK7cTvV+q0flV0F6qT92RQbAG/+oJqaHH1vdI4/ONvXOz9xn+WxuE+bmdvHq0+vZfb2/n6Zf65zm3/lRdXmb6Ha/mrn6yi8L/vzri2rzrfe03GtT59Bde8U7tutxFWUDggCAoAAPAkAJ0BKmAAYAA+iTSVSCUioiE5uVtooBEJbAC38g1+3cw9WzxnmRWB3Geg6L73HZEvUH+ivYA5wHmA833/b/tV7ov8L6gH7TdYb6AHl3+x3/eP/N1AH//2Bb+u/QBwR+ZgHfq7SXbK0zhV8oAeMnn31Culk4F05gDAVdhFXUpeyz2HlMRd6wcwiXht0xRhES4lNxoH3xl7doRdENm2VlbEfoNIZvdJk3Y1ml+6bZdDi8/Ty+zpBVzCZTmObAEjhoz/N6+AGPueweg2oAS4cfmpWHUE2gyTfy5YFQDi+T8pJIP44KPT8KRxoDWrvKE8KUSzOcXkCIXJTRjpgQEZVcZQa75Uej8pNvv/3lp/fNayKoHKJCjS2tD82jJjvcJc9vRJKtESp42v99nrTygH5GgA/v206DuuYJ5fV72RnYCQhUXtaqiW7Bm5HFLJKwLfZMJM2q0+TD8H+bA4qF4BjfIskT1y8NYKAJf8EXCs/vKJFnZl6R/CDGOzq65KOvGtMhLPA7MBNdRY1s/sW30aNxuMxg4TevpNpMFEYOg9MARy9gL4EOxX04TiReX3scY5xejYz7SJYBaiMjdQz8hwUyNbEOdet3phl7a8ODK7j7hSRsOk39RLk6Q68iZhWb4GQXSekabhyFWfZFVDzj/puOkwx0bv+tY6JSSkyMzMOvx2nne2Z0kGmf7+EkvqVrtgshFz5WS9kSsLn0bZPlOx5k513jUgthZiC3Mixf/VwnrBKBOHgSZeZlWZz6hx8e7N/u4Jkt3pw/mKx+j+I0N4Nai12TChWS6ARryIEe8Wzi7ZBzLgC8HsuKbsys4jJV9h0S/ux9HagR4+LXF/xtkrykiMhPjBzFLH2X1ennVtSgHa18LLr1ATAwG10YIoA4DYMdXjS7YNMLEvHXgh1w5qXj3cJ+EepCQhAn7UInvo1eodU1ElUTi+NxCDgaHgXoGzeh3TvIPN+j8C3ZSteQdFKC2SYFfykG9bAGIf6x7egEF7WveRT7DMLzWiZCXnOyqNWlu17jonMFJ7BqaaGHFyNg4aDe5330WTmFG6veNvkCACZ6+vGoFc9Wy+3wzhnJKgYbNT7fdxk9Gt32HAnhJVmvT/kkpgCrzXKjtfGPvCkhZ5zQF0RK7uHGKjJ+iNjMPJpTMjvDCNcIzammDpRZ+ch3bbI37alrPuzmtoJM8DFOkUcDR14/y/Gj+Oqd6Q+idpLdJ8tpUB14KS6Kdo4pRfS+4p2XuqX2PyqZm12Qxfxo7U9682o1XORknsJ7stONfm/C/l8TvQzIhAfR2eC4Ja/+k1ntN3reYkS2osvzg7y3UWzXMpIC3CcD3dhH5yz1JM9M26Ez7XMuGanRw9bxPTHjQXw1d81S1nTHjH9ykig1CBZ+MPEO9UxL2O0z8Wdh/JWi4pbGSuLsQtjZ2OEvjueWk0128VNV0XRj3KyxDA9xedlI/JKSRo3CoVtO/gCPwnkkLIPqY/rfi85MXanWY0jx+2d63lr1wF546nYPiGzGCGseBgLVwCe4bZlWLWp34Qm5EmF4qKOZakI17XRBBq3Ef2GFehXjZbzhIhk5kMQPIEQ6kgg25MaNnaYCMnNsuwHElPHc3vEuPyqoJwiK7Qeqt5hLluv/P1xHw20vVtLt0q+t84+1I7D6WE/LS2Rf+k8sO2vOwyxDdUQcBOlWIt+0d8eOe/O9XSSCAwqaQ5XO9pKeK7uWY7dhptRT1ZbHMhxMH+p6CwtXs7d24g0viitEdXhl4pGZlQl+xLvZ4/TAuoQXyyVBbQe9Hnp0tHM5Jfl4gxZk3oIVQNl4LXnig3nGEAK8SPjPO2TkEqqGWAC5hjug0vOL+ybj0ZCpczEYg0KRcZu+edOWRMyzzb4xDKuk+pE8FVdv7VLJD9yYY6zqviJTnHVJFsW8YoB8RtonL0/FvIQnfL5ytco79FvZ9mbxXhtOjic+r8hvKZ3guCKe1YIfvVDFm3u2mJfBrbd8ddvX90AfFZNyN1NrjxyfqNbW1KmmPcNv6nImXfpmGk40jiqO3sCJ3kIPlXnvyJyOXDKCP6OelPlnZlRVx3bwt7JUO6IoVxlKUkQW5HJAEKawD4iWd2eWAGjgHNLJxxLx9hsQNrSb92TMeV9zt5NhngkIu16pY+16VlSphKR9JoreX6LWEfpfyvVTdTsgDDD5eKRVU5cbPEFdZFGmIYBx31u2iyf3pN8+N/M33QR+fGho91iiEuKVZzW6FKFe5Y1BTF6uS5CV2RiK0EuS1GLg1Pk1pW/0EPiGK0eYz+hg0LU/J1KoiPp/ggf/B8/XIJOattPz8ajw6xZVpfGhzmk5Hx5dc7sSrmkT4dbV7xFIjzowNYWIjP8edJxYhxWWfPz81q38PC6oXkn/oqrREwI5PUgp/sH78ONkKl0GOIUIcV2K3SvIwT+/iGYEENXPlJXAtXMubLoPS+14sljOv3KPHYLwEdSLq51af3yT0UQOwyQQzUmMV8pvWhr+YNhjm8rmian/62mhCCDlrEheyADQwxcDOIzUgQmyZuIRukyjJhRwmJ3MkE+p+fT+hhc2wHcn7hP1Nkl6VBLxvljHSDB+NY6RwZT0HrOGMxvor04E49cipbKkhbnYQ45cc2lzXHWoUhx6Yg0RAV9To9YXoA6rcRBl9mB7Djs5YdeVw8M14W92sxLfAbGWpvkPolwEOEqVafuqhWqj++/XauRzVAfJ2PEK5a5AzydFXcYJi5T+4sndffLNhmyQUddyv+DdjyPjRP5AUSefc88uqclbPylppApVyCvQmrfnMKNhjPgdPI7QLfHLfaHnn0g+YWjvhri3sGXaRS+qhOd/kIXu9BlQdn6sI7WQ9v3x670h+u7scoyR0XTgH4ZrIOlHqY2Kv3d+JCCDK0UWc6yjAu0+ANjYNWyKAIHF1Pvm5nK/3tm+P5a6furIQDnS9FgQebG0+Sqr/13DEdjNIPWFUdZDtvkZoTv38O8vX+HCY+d6kj9q7LJnx/Kqy61RLhRdbwXaWeoVcrimSG5lYcAJFhMLcwvlHT//TFhBZ0IRrt7j9+nz7Kx3rBCShHqRj0bPlbj/6SHuLWMTV+2km0dl91RMLBx0Y70X/0E0J2g3u4o72+v/zDxDDP6SBbQejEJC0+eQhqHoCZWEyXO5Xtb8LcvsFVotxC80HVo3yJoLX62+QXAob1BgAbIw8DH0u+gWuA+QDUXGc04lC4hNCXymCoxelPxaTputlpoJAvSXrlamN/lPlg3csJ+L5nPjhzVDRCqMBtXIdXAJOMqwWqCxNYjncV2V5FXWM8E0YejUnCJBR5JXVx3fp/pUTaZ+MeQJkHNbHFIkeXpfDOGcEgD7hsKdW6bkm++EelIuepCFU85XAWsq/BSEruHG3/obnfNMlp1eZkSVGfIpO+QPtYtW/qf/cG7jD/85VHUcVCAHAAAA==) 0 0/100% 100% no-repeat}
@@ -1986,7 +1984,6 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
           <div class="priv">We usually reply within a day. Prefer email? <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a></div>
         </div>
       </div>
-      <button type="button" class="lx-applink" data-ag-open data-ag-entry="touch" hidden><i class="ag-tile" aria-hidden="true"></i><span><b data-ag-label>Add to Home Screen</b> for one-tap access</span></button>
     </div>
 
   </div>
@@ -2154,7 +2151,6 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
       <div>
         <h3>Support</h3>
         <p>A wrong question, a failed payment, or you cannot get in: write to <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a>. For a faulty question, the <b>Report a problem</b> button under it is faster.</p>
-        <p><button type="button" class="lx-linkbtn" data-ag-open data-ag-entry="any">Use CerebrobanQ like an app</button></p>
         <h3 class="lx-gap">Follow us</h3>
         <p>Daily neurology board MCQs and short explainer videos.</p>
         <div class="lx-social">
@@ -2270,8 +2266,8 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
     Need help? <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a> ·
     <a href="#" id="aboutLink">About &amp; disclaimer</a> ·
     <a href="#" data-policy="refund">Refund policy</a> ·
-    <a href="#" data-policy="terms">Terms</a> ·
-    <a href="#" data-ag-open data-ag-entry="any">Add to Home Screen</a>
+    <a href="#" data-policy="terms">Terms</a><span class="ag-footlink"> ·
+    <a href="#" data-ag-open data-ag-entry="any">Add to Home Screen</a></span>
     <div id="aboutBox" class="hide">
       <p><b>About the questions.</b> The Part 1, Part 2 and Promotion papers are written to
         <b>resemble</b> the real examinations in style, level and blueprint. They are <b>not</b>
