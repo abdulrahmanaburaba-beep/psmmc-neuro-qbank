@@ -1224,14 +1224,6 @@ body:has(> #gate:not(.hide)){background:#0A0E16}
 #gate .lx-emblem{position:absolute;inset:27%;background:var(--accent);transition:opacity .9s ease,scale .9s var(--ease-out);
   -webkit-mask:url(./logo.svg) center/contain no-repeat;mask:url(./logo.svg) center/contain no-repeat}
 #gate.lx-3d .lx-emblem{opacity:0;scale:.8}
-#gate .lx-motion{position:absolute;top:calc(var(--orb) * .035);right:0;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 10px;
-  border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,20,32,.74);color:var(--dim);font:500 12.5px/1 var(--f-ui);cursor:pointer;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:color .15s,border-color .15s}
-#gate .lx-motion:hover{color:var(--ink);border-color:var(--accent)}
-#gate .lx-motion svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#gate .lx-motion .lx-i-play{display:none;fill:currentColor;stroke:none}
-#gate.lx-still .lx-motion .lx-i-play{display:block}
-#gate.lx-still .lx-motion .lx-i-pause{display:none}
 #gate .lx-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:9px;
   background:rgba(21,28,43,.92);color:var(--ink);font:600 15px/1.2 var(--f-ui);cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
 #gate .lx-btn:hover{border-color:var(--accent)}
@@ -1420,7 +1412,6 @@ body:has(> #gate:not(.hide)){background:#0A0E16}
 #gate .lx-stats{display:flex;gap:0;row-gap:18px}
 #gate .lx-stats li:nth-child(2n){border-right:1px solid var(--line);margin-right:28px;padding-right:28px}
 #gate .lx-stats li:last-child{border-right:0;margin-right:0;padding-right:0}
-#gate .lx-motion{min-height:44px;top:10px}
 #gate .lx-sec{padding-top:72px}
 #gate .lx-sechead{grid-template-columns:minmax(0,1fr);gap:14px}
 #gate .lx-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1448,8 +1439,6 @@ body:has(> #gate:not(.hide)){background:#0A0E16}
 #gate .lx-c-worked,#gate .lx-c-exam,#gate .lx-c-topics,#gate .lx-c-devices,#gate .lx-c-current,#gate .lx-c-keys{grid-column:auto}
 #gate .lx-c-worked,#gate .lx-c-devices{flex-direction:column;align-items:stretch;gap:22px}
 #gate .lx-c-worked .lx-cell-txt,#gate .lx-c-devices .lx-cell-txt,#gate .lx-c-worked .lx-demo,#gate .lx-c-devices .lx-demo{flex:none}
-#gate .lx-motion{width:44px;padding:0;justify-content:center}
-#gate .lx-motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #gate .lx-cell{padding:24px 20px}
 #gate .lx-dv-screen{width:150px;height:96px}
 #gate .lx-dv-base{width:182px}
@@ -1832,7 +1821,6 @@ body:has(> #gate:not(.hide)){background:#0A0E16}
 .g-logo3d{display:block;flex:none;width:40px;height:40px;background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
 .g-logo3d.g-sm{width:34px;height:34px}
 .g-logo3d.is-spin{background-size:6000% 100%;animation:g-logo-turn 4s steps(60,jump-none) infinite}
-.g-logo3d.is-spin.is-once{animation-iteration-count:1}
 @keyframes g-logo-turn{from{background-position:0 0}to{background-position:100% 0}}
 /* the banner belongs to the Practice screen: never over an exam paper, a table or a reading page */
 #app:has(#viewPractice.hide) #agBar{display:none}
@@ -1887,10 +1875,6 @@ body:has(> #gate:not(.hide)){background:#0A0E16}
         </svg>
         <span class="lx-emblem" role="img" aria-label="CerebrobanQ brain mark"></span>
       </div>
-      <button class="lx-motion" type="button" data-lx-motion aria-label="Pause motion">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="lx-i-pause" d="M4.5 3v10M11.5 3v10"></path><path class="lx-i-play" d="M5 3l8 5-8 5z"></path></svg>
-        <span data-lx-motion-label>Pause motion</span>
-      </button>
 
       <div class="gatebox" id="signin" data-lx-tilt>
         <span class="lx-glare" aria-hidden="true"></span>
@@ -10565,29 +10549,22 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
 <script id="app-guide">
 (function () {
   'use strict';
-  /* The 3D logo: set(true) fetches the strip once and turns, set(false) rests on the front view.
-     With once, it makes a single turn each time it appears and again when pointed at. */
-  function createLogo3d(el, once) {
+  /* The 3D logo: set(true) fetches the strip once and keeps turning, set(false) rests on the front view. */
+  function createLogo3d(el) {
     var url = el && el.getAttribute('data-spin'), want = false, ready = false, img = null;
     function paint() {
       if (!el) return;
       var go = want && ready;
       el.style.backgroundImage = go ? 'url("' + url + '")' : '';
-      el.classList.toggle('is-once', !!once);
       el.classList.toggle('is-spin', go);
     }
-    function again() { if (!once || !want || !ready) return; el.classList.remove('is-spin'); void el.offsetWidth; el.classList.add('is-spin'); }
-    function ended() { return !el.getAnimations || !el.getAnimations().some(function (a) { return a.playState === 'running'; }); }
-    function enter() { if (ended()) again(); }
-    var zone = el && el.parentNode;
-    if (zone && once) zone.addEventListener('pointerenter', enter, false);
     return {
       set: function (on) {
         want = !!on && !!url;
         if (want && !img) { img = new Image(); img.onload = function () { ready = true; paint(); }; img.src = url; }
         paint();
       },
-      destroy: function () { want = false; if (img) img.onload = null; if (zone) zone.removeEventListener('pointerenter', enter, false); paint(); }
+      destroy: function () { want = false; if (img) img.onload = null; paint(); }
     };
   }
 
@@ -10769,10 +10746,11 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
     var gate = document.getElementById('gate');
     createAppGuide(document, { dark: function () { return !!(gate && !gate.classList.contains('hide')); } });
 
-    /* The bank's logo turns once when the bank opens and when pointed at, then rests: nothing keeps moving beside a question. */
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)'), bankLogo = createLogo3d(document.querySelector('#app [data-logo3d]'), true);
+    /* the bank's logo turns for as long as the bank is open */
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)'), bankLogo = createLogo3d(document.querySelector('#app [data-logo3d]'));
     var bankOpen = function () { bankLogo.set(!still.matches && !(gate && !gate.classList.contains('hide'))); };
     bankOpen();
+    if (still.addEventListener) still.addEventListener('change', bankOpen);
     if (gate && 'MutationObserver' in window) new MutationObserver(bankOpen).observe(gate, { attributes: true, attributeFilter: ['class'] });
 
     /* The browser's own bar, and the status bar of the installed app, take the colour of whichever
@@ -10807,29 +10785,22 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
 <script id="landing-2027">
 (function () {
   'use strict';
-  /* The 3D logo: set(true) fetches the strip once and turns, set(false) rests on the front view.
-     With once, it makes a single turn each time it appears and again when pointed at. */
-  function createLogo3d(el, once) {
+  /* The 3D logo: set(true) fetches the strip once and keeps turning, set(false) rests on the front view. */
+  function createLogo3d(el) {
     var url = el && el.getAttribute('data-spin'), want = false, ready = false, img = null;
     function paint() {
       if (!el) return;
       var go = want && ready;
       el.style.backgroundImage = go ? 'url("' + url + '")' : '';
-      el.classList.toggle('is-once', !!once);
       el.classList.toggle('is-spin', go);
     }
-    function again() { if (!once || !want || !ready) return; el.classList.remove('is-spin'); void el.offsetWidth; el.classList.add('is-spin'); }
-    function ended() { return !el.getAnimations || !el.getAnimations().some(function (a) { return a.playState === 'running'; }); }
-    function enter() { if (ended()) again(); }
-    var zone = el && el.parentNode;
-    if (zone && once) zone.addEventListener('pointerenter', enter, false);
     return {
       set: function (on) {
         want = !!on && !!url;
         if (want && !img) { img = new Image(); img.onload = function () { ready = true; paint(); }; img.src = url; }
         paint();
       },
-      destroy: function () { want = false; if (img) img.onload = null; if (zone) zone.removeEventListener('pointerenter', enter, false); paint(); }
+      destroy: function () { want = false; if (img) img.onload = null; paint(); }
     };
   }
 
@@ -11212,7 +11183,7 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
       yaw: opts.yaw == null ? -1.12 : opts.yaw, yaw0: opts.yaw == null ? -1.12 : opts.yaw, pitch: opts.pitch == null ? -0.2 : opts.pitch,
       spin: opts.spin == null ? 0.2 : opts.spin, sway: opts.sway == null ? 0.72 : opts.sway,
       tx: 0, ty: 0, px: 0, py: 0, fade: 1, raf: 0, visible: true, burst: 0, burstCol: null, lost: false, lite: false, frames: 0, slow: 0,
-      gframes: 0, gslow: 0, gaveUp: false, noGuard: opts.slowGuard === false
+      gframes: 0, gslow: 0, gaveUp: false, strikes: 0
     };
     var COL_A = [0.22, 0.31, 0.92], COL_B = [0.56, 0.66, 1.0], COL_E = [0.88, 0.92, 1.0], COL_OK = [0.243, 0.812, 0.557];
     var rot = new Float32Array(9), ident = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
@@ -11324,12 +11295,14 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
       if (!state.playing || !state.visible || state.lost) return;
       if (!state.last) state.last = now;
       var raw = (now - state.last) / 1000, dt = Math.min(0.05, raw); state.last = now;
-      /* a device that draws this far too slowly (no graphics chip, a virtual desktop) gets one still frame, not a page
-         that stutters: eight of twelve frames slower than a tenth of a second ends the loop */
-      if (!state.noGuard && raw > 0) {
+      /* a device that draws this far too slowly (no graphics chip, a virtual desktop) first gets the
+         lighter drawing, and only if it still cannot keep up a still frame: three runs of twelve frames, eight of them
+         slower than a tenth of a second. A slow moment while the page loads is forgiven */
+      if (raw > 0) {
         state.gframes++; if (raw > 0.1) state.gslow++;
         if (state.gframes >= 12) {
-          if (state.gslow >= 8) { giveUp(); return; }
+          if (state.gslow >= 8) { state.lite = true; state.strikes++; if (state.strikes >= 3) { giveUp(); return; } }
+          else state.strikes = 0;
           state.gframes = 0; state.gslow = 0;
         }
       }
@@ -11372,8 +11345,6 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
       start: function () { if (!built) build(); api.started = true; kick(); },
       resize: function () { if (!built) return; measure(); if (!state.raf) draw(); },
       setPlaying: function (on) { if (on && state.gaveUp) return; state.playing = !!on; if (on) kick(); else if (built) { draw(); } },
-      /* the visitor asked for motion on a device that could not keep up: play anyway and stop judging the pace */
-      allowSlow: function () { state.noGuard = true; state.gaveUp = false; },
       setVisible: function (on) { state.visible = !!on; if (on) kick(); },
       still: function () { if (!built) build(); state.intro = 1; state.time = 3; stepPulses(0.016); draw(); },
       point: function (nx, ny) { state.tx = nx; state.ty = ny; },
@@ -11401,11 +11372,7 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
 
     var mqReduce = win.matchMedia('(prefers-reduced-motion: reduce)');
     var fine = win.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    /* the visitor's own choice on the pause button outlives the visit; null means follow the device setting */
-    var userMotion = null;
-    try { var saved = win.localStorage.getItem('qbank.motion'); if (saved === 'on') userMotion = true; if (saved === 'off') userMotion = false; } catch (e) {}
-    var autoStill = false;                        /* the 3D proved too slow on this device: rest until the visitor asks for motion */
-    function motionOn() { return userMotion === null ? !mqReduce.matches && !autoStill : userMotion; }
+    function motionOn() { return !mqReduce.matches; }        /* only the device's own Reduce Motion setting stops it */
 
     /* ---------- the 3D stage ---------- */
     var hero = $('.lx-hero'), stage = $('[data-lx-stage]'), wrap = $('[data-lx-stagewrap]'), anchor = $('[data-lx-anchor]');
@@ -11430,7 +11397,6 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
       var small = win.innerWidth < 700;
       try {
         scene = createBrainScene(stage, { anchor: anchor, nodes: bankSize(), dust: small ? 1500 : 3400, pulses: small ? 22 : 34, fit: 0.86, maxDpr: 2,
-          slowGuard: userMotion !== true, onSlow: function () { autoStill = true; applyMotion(); },
           offsetY: function () { return win.innerWidth > 980 ? -0.06 : 0; } });
       } catch (e) { scene = null; }
       if (!scene) return;                                   /* no WebGL: the logo stays in the ring */
@@ -11467,24 +11433,15 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
     if (likelySignedIn() || doc.getElementById('payResult')) later(startScene, 1600);
     else win.requestAnimationFrame(function () { later(startScene, 0); });        /* after the first paint, never before it */
 
-    /* ---------- pause / play: one control for everything that moves by itself ---------- */
-    var motionBtn = $('[data-lx-motion]'), motionLabel = $('[data-lx-motion-label]');
-    var logo = createLogo3d($('[data-logo3d]'), false);
+    /* ---------- everything that moves by itself follows the device setting ---------- */
+    var logo = createLogo3d($('[data-logo3d]'));
     function applyMotion() {
-      var onNow = motionOn(), label = onNow ? 'Pause motion' : 'Play motion';
+      var onNow = motionOn();
       logo.set(onNow);
       gate.classList.toggle('lx-still', !onNow);
-      if (motionLabel) motionLabel.textContent = label;
-      if (motionBtn) motionBtn.setAttribute('aria-label', label);
       syncScene();
       if (!onNow) $$('[data-lx-tilt]').forEach(function (el) { el.style.transform = ''; el.classList.remove('lx-tilting'); });
     }
-    on(motionBtn, 'click', function () {
-      userMotion = !motionOn();
-      if (userMotion && scene && scene.allowSlow) scene.allowSlow();
-      try { win.localStorage.setItem('qbank.motion', userMotion ? 'on' : 'off'); } catch (e) {}
-      applyMotion();
-    });
     if (mqReduce.addEventListener) on(mqReduce, 'change', applyMotion);
     applyMotion();
 
