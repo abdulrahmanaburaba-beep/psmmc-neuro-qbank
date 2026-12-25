@@ -1961,6 +1961,7 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
             <button type="button" class="miniplan" data-choose-plan="m6"><b>6 months</b><span>550 SAR</span></button>
             <button type="button" class="miniplan best" data-choose-plan="m12"><b>1 year</b><span>900 SAR</span><i>Best value</i></button>
           </div>
+          <div class="fx-note" data-fx-note="mini"></div>
           <button id="createOpen" type="button" class="primary" style="margin-top:12px">Choose a plan and subscribe</button>
           <div class="priv">Paid through Tap &mdash; Visa, Mastercard, mada and Apple Pay. Card details are
             never entered on or stored by this site. Already a member?
@@ -2914,6 +2915,20 @@ async function loadPlans(){
   return PLANS;
 }
 const money = (a, c) => Number(a).toLocaleString('en', { minimumFractionDigits: 0 }) + ' ' + c;
+// Visitors outside Saudi Arabia are also shown an estimate in their own currency. It is
+// display only: Tap still charges SAR and the SAR figure stays on screen. The work is done
+// by the "local-currency" script near the end of this page; if that script is missing, or
+// the visitor is in Saudi Arabia, both helpers give back exactly what was shown before.
+const priceHTML = (a, c, was) => {
+  const plain = (was == null ? '' :
+      `<span style="text-decoration:line-through;color:var(--faint);font-size:14px;font-weight:600">`
+      + `${esc(money(was, c))}</span> `) + esc(money(a, c));
+  try { return window.cbqFx ? window.cbqFx.priceHTML(a, c, was, plain) : plain; }
+  catch (e) { return plain; }
+};
+const fxNoteHTML = kind => {
+  try { return window.cbqFx ? window.cbqFx.noteHTML(kind) : ''; } catch (e) { return ''; }
+};
 
 const $  = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -4977,7 +4992,7 @@ async function openPay(email, why){
   const cards = plans.map(p => `
     <button class="opt payplan" data-plan="${esc(p.code)}" style="flex-direction:column;align-items:flex-start;gap:3px">
       <span style="font-weight:650;font-size:15px">${esc(p.label)}</span>
-      <span data-price style="font-size:19px;font-weight:700;color:var(--accent)">${esc(money(p.amount, p.currency))}</span>
+      <span data-price style="font-size:19px;font-weight:700;color:var(--accent)">${priceHTML(p.amount, p.currency)}</span>
       <span style="font-size:11.5px;color:var(--dim)">${p.months} month${p.months===1?'':'s'} of full access</span>
     </button>`).join('');
 
@@ -5024,6 +5039,7 @@ async function openPay(email, why){
       </div>
       ${CARD_PAYMENTS_ON ? '' : '<div style="font-size:13px;font-weight:600;margin-top:14px">Choose a plan</div>'}
       <div style="display:flex;flex-direction:column;gap:8px;margin:14px 0">${cards}</div>
+      ${fxNoteHTML('pay')}
       ${CARD_PAYMENTS_ON ? '' : `
       <div id="payBank" class="hide" style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px">
         <div style="font-weight:650;margin-bottom:8px">Pay by bank transfer</div>
@@ -5086,7 +5102,7 @@ async function openPay(email, why){
     if (!code){
       btns.forEach(x => {
         const p = plans.find(pp => pp.code === x.dataset.plan);
-        if (p) x.querySelector('[data-price]').innerHTML = esc(money(p.amount, p.currency));
+        if (p) x.querySelector('[data-price]').innerHTML = priceHTML(p.amount, p.currency);
       });
       setPromoMsg('');
       return;
@@ -5101,10 +5117,9 @@ async function openPay(email, why){
       const cell = x.querySelector('[data-price]');
       if (q && q.ok){
         anyGood = true;
-        cell.innerHTML = `<span style="text-decoration:line-through;color:var(--faint);font-size:14px;font-weight:600">`
-          + `${esc(money(q.was, q.currency))}</span> ${esc(money(q.amount, q.currency))}`;
+        cell.innerHTML = priceHTML(q.amount, q.currency, q.was);
       } else {
-        cell.innerHTML = esc(money(p.amount, p.currency));
+        cell.innerHTML = priceHTML(p.amount, p.currency);
         if (q && q.reason) note = q.reason;
       }
     }
@@ -11604,6 +11619,278 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
     var gate = document.getElementById('gate');
     if (gate && !gate.classList.contains('hide')) initLanding(gate);
   } catch (e) { /* the page works without any of this */ }
+})();
+</script>
+
+<style id="local-currency-style">
+/* Local-currency estimates for visitors outside Saudi Arabia - see the script below. */
+.fx-sar{display:block;margin-top:1px;font-size:11px;font-weight:400;color:var(--faint)}
+.fx-pay{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--dim)}
+.fx-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--dim)}
+.fx-note[data-fx-note="pay"]{margin:-6px 0 12px}
+.fx-note:empty{display:none}
+</style>
+<script id="local-currency">
+/* ============================================================================
+   Local-currency estimates  (25 Dec 2026)
+   ----------------------------------------------------------------------------
+   A visitor outside Saudi Arabia sees each plan as an estimate in their own
+   currency, e.g. "≈ 80 USD". This is DISPLAY ONLY. Every payment is still
+   created, charged and recorded in SAR exactly as before, which is why the SAR
+   figure always stays on screen beside the estimate ("You pay 300 SAR") - the
+   Terms say a payment is charged in the currency displayed.
+
+   Where the numbers come from:
+     - Country: Cloudflare's /cdn-cgi/trace on the Supabase host this page
+       already talks to, so the Content-Security-Policy needs no change. It
+       answers "loc=KW" from the visitor's network address. Only that
+       two-letter code is kept, in this tab's sessionStorage.
+     - Rate: currencies pegged to the US dollar - as the riyal is, at 3.75 -
+       are fixed numbers in PEG below and cannot drift. Floating currencies are
+       read from ./fx.json, which a GitHub Action rewrites once a week.
+
+   Failing safe: no answer, an unknown country, or Saudi Arabia -> nothing on
+   the page changes. A floating currency whose rate is missing or more than
+   MAX_AGE_DAYS old -> US dollars instead, because that rate cannot go stale.
+   Every entry point is wrapped; a throw here must never take the page down.
+
+   To see what a visitor elsewhere sees, add ?fxpreview=KW (any country code)
+   to the address. It changes what is displayed, never what is charged.
+   ========================================================================== */
+(function(){
+  'use strict';
+  var TRACE = 'https://jnwbcfwtlnrupkthbluh.supabase.co/cdn-cgi/trace';
+  var BASE = 'SAR', HOME = 'SA', MAX_AGE_DAYS = 45, KEY = 'cbq.fx.loc';
+
+  /* What 1 SAR buys. All six keep a fixed official rate to the US dollar. */
+  var PEG = {
+    USD: 1 / 3.75,          /* 3.75   SAR = 1 USD */
+    AED: 3.6725 / 3.75,     /* 3.6725 AED = 1 USD */
+    QAR: 3.64 / 3.75,       /* 3.64   QAR = 1 USD */
+    BHD: 0.376 / 3.75,      /* 0.376  BHD = 1 USD */
+    OMR: 0.3845 / 3.75,     /* 0.3845 OMR = 1 USD */
+    JOD: 0.709 / 3.75       /* 0.709  JOD = 1 USD */
+  };
+
+  /* Country -> currency. A country that is not listed (and is not Saudi Arabia) is
+     shown US dollars. Currencies with more than one exchange rate in practice
+     (SDG, SYP, LBP, YER, IQD, LYD ...) are left out on purpose for the same reason.
+     Every code here that is not in PEG must also be in the list inside
+     .github/workflows/fx-rates.yml, or it will simply show US dollars. */
+  var CUR = {
+    AE:'AED', QA:'QAR', BH:'BHD', OM:'OMR', JO:'JOD', KW:'KWD', EG:'EGP',
+    MA:'MAD', TN:'TND', DZ:'DZD', TR:'TRY',
+    GB:'GBP', IM:'GBP', JE:'GBP', GG:'GBP', CH:'CHF', LI:'CHF',
+    SE:'SEK', NO:'NOK', DK:'DKK', PL:'PLN', CZ:'CZK', HU:'HUF',
+    CA:'CAD', AU:'AUD', NZ:'NZD',
+    IN:'INR', PK:'PKR', BD:'BDT', LK:'LKR', MY:'MYR', SG:'SGD', ID:'IDR', PH:'PHP',
+    JP:'JPY', CN:'CNY', HK:'HKD', KR:'KRW', TH:'THB', ZA:'ZAR'
+  };
+  'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK'
+    .split(' ').forEach(function(c){ CUR[c] = 'EUR'; });
+
+  var S = { on: false, cur: BASE, rate: 1, loc: null };
+  var mo = null;
+
+  function qa(sel){ try { return Array.prototype.slice.call(document.querySelectorAll(sel)); } catch (e) { return []; } }
+  function attr(v){ return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function isNum(t){ return /^\d[\d,]*(\.\d+)?$/.test(t); }
+
+  /* The same text the app's own money() writes: "300 SAR", "1,250 SAR". */
+  function sarText(a){ return Number(a).toLocaleString('en', { minimumFractionDigits: 0 }) + ' ' + BASE; }
+
+  /* Three significant figures: close enough to be useful (never more than 0.5 % off),
+     without pretending to a precision an estimate does not have. 24.9 / 147 / 4,310. */
+  function approx(v){
+    var n;
+    if (v < 10) n = Math.round(v * 100) / 100;
+    else if (v < 100) n = Math.round(v * 10) / 10;
+    else if (v < 1000) n = Math.round(v);
+    else { var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10 + 1e-9) - 2); n = Math.round(v / p) * p; }
+    return n.toLocaleString('en', { maximumFractionDigits: 2 });
+  }
+  function est(a){ return approx(Number(a) * S.rate); }
+  function estText(a){ return '\u2248\u00A0' + est(a) + '\u00A0' + S.cur; }
+  function usable(a, c){ return S.on && c === BASE && isFinite(Number(a)) && Number(a) > 0; }
+
+  var NOTE = {
+    pay:  function(){ return 'Shown in ' + S.cur + ' as an estimate. Your card is charged in Saudi riyals (SAR); your bank sets the final rate.'; },
+    mini: function(){ return 'Estimate in ' + S.cur + '. You are charged in SAR, and your bank sets the final rate.'; }
+  };
+  function noteText(kind){ return (S.on && NOTE[kind]) ? NOTE[kind]() : ''; }
+
+  /* ------------------------------------------------ used by the app module
+     priceHTML(amount, currency, was, plain): the inside of a price cell in the
+     payment window. `plain` is the markup the app would have written by itself
+     and is returned untouched whenever no estimate applies. */
+  function inner(a, was){
+    var strike = (was == null || was === '' || !(Number(was) > 0)) ? '' :
+      '<span style="text-decoration:line-through;color:var(--faint);font-size:14px;font-weight:600">'
+      + estText(was) + '</span> ';
+    return strike + estText(a) + '<span class="fx-pay">You pay ' + sarText(a) + '</span>';
+  }
+  function priceHTML(a, c, was, plain){
+    try {
+      return '<span data-fx-sar="' + attr(a) + '" data-fx-cur="' + attr(c) + '"'
+        + (was == null ? '' : ' data-fx-was="' + attr(was) + '"') + '>'
+        + (usable(a, c) ? inner(a, was) : plain) + '</span>';
+    } catch (e) { return plain; }
+  }
+  function noteHTML(kind){
+    return '<div class="fx-note" data-fx-note="' + attr(kind) + '">' + noteText(kind) + '</div>';
+  }
+
+  /* ---------------------------------------------------- the landing page
+     The app writes the SAR price into these elements itself, once at load and
+     again when the plans arrive from the database. Each pass below reads what
+     is there: text we did not write is the app speaking, so it is taken as the
+     new SAR price - or, if it is not a number, left alone with the unit put
+     back to SAR, so a figure can never end up beside the wrong currency. */
+  function restoreCard(card, b, unit){
+    card.removeAttribute('data-fx-base');
+    if (b){ b.style.fontSize = ''; b.removeAttribute('data-fx-shown'); b.removeAttribute('title'); }
+    if (unit) unit.textContent = BASE;
+    var note = card.querySelector('.lx-pnote');
+    if (note && note.hasAttribute('data-fx-orig')) note.innerHTML = note.getAttribute('data-fx-orig');
+  }
+  function paintCards(){
+    qa('[data-plan-card]').forEach(function(card){
+      var b = card.querySelector('[data-plan-amount]');
+      if (!b || !b.parentNode) return;
+      var unit = b.parentNode.querySelector('span');
+      if (!unit) return;
+      var t = (b.textContent || '').trim();
+      if (t !== b.getAttribute('data-fx-shown')){
+        if (isNum(t)) card.setAttribute('data-fx-base', t.replace(/,/g, ''));
+        else { restoreCard(card, b, unit); return; }
+      }
+      var sar = Number(card.getAttribute('data-fx-base'));
+      if (!(sar > 0)){ restoreCard(card, b, unit); return; }
+      var e = '\u2248\u202F' + est(sar);
+      b.textContent = e;
+      b.setAttribute('data-fx-shown', e);
+      b.setAttribute('title', 'Estimate. You pay ' + sarText(sar) + '.');
+      b.style.fontSize = e.length > 10 ? '30px' : e.length > 8 ? '36px' : e.length > 6 ? '44px' : '';
+      unit.textContent = S.cur;
+      var note = card.querySelector('.lx-pnote');
+      if (note){
+        if (!note.hasAttribute('data-fx-orig')) note.setAttribute('data-fx-orig', note.innerHTML);
+        var orig = note.getAttribute('data-fx-orig'), i = orig.indexOf('\u00B7');
+        note.innerHTML = 'You pay ' + sarText(sar) + (i >= 0 ? ' ' + orig.slice(i) : '');
+      }
+    });
+  }
+  function paintMinis(){
+    qa('.miniplan[data-choose-plan] > span').forEach(function(sp){
+      var t = (sp.textContent || '').trim();
+      if (t !== sp.getAttribute('data-fx-shown')){
+        var m = /^(\d[\d,]*(?:\.\d+)?)\s*SAR$/.exec(t);
+        if (!m){ sp.removeAttribute('data-fx-base'); sp.removeAttribute('data-fx-shown'); return; }
+        sp.setAttribute('data-fx-base', m[1].replace(/,/g, ''));
+      }
+      var sar = Number(sp.getAttribute('data-fx-base'));
+      if (!(sar > 0)) return;
+      sp.innerHTML = estText(sar) + '<small class="fx-sar">' + sarText(sar) + '</small>';
+      sp.setAttribute('data-fx-shown', (sp.textContent || '').trim());
+    });
+  }
+  function paintPlansNote(){
+    var el = document.querySelector('.lx-plansnote');
+    if (!el) return;
+    if (!el.hasAttribute('data-fx-orig')) el.setAttribute('data-fx-orig', el.innerHTML);
+    var orig = el.getAttribute('data-fx-orig'), lead = 'Prices in Saudi riyals.';
+    var mine = 'Shown in ' + S.cur + ' as an estimate; you are charged in Saudi riyals (SAR) and your bank sets the final rate.';
+    el.innerHTML = orig.indexOf(lead) >= 0 ? orig.replace(lead, mine) : mine + ' ' + orig;
+  }
+
+  function paint(){
+    if (!S.on) return;
+    try { paintCards(); } catch (e) {}
+    try { paintMinis(); } catch (e) {}
+    try { paintPlansNote(); } catch (e) {}
+    try {
+      qa('[data-fx-sar][data-fx-cur]').forEach(function(el){
+        var a = el.getAttribute('data-fx-sar'), c = el.getAttribute('data-fx-cur');
+        if (usable(a, c)) el.innerHTML = inner(a, el.getAttribute('data-fx-was'));
+      });
+      qa('[data-fx-note]').forEach(function(el){
+        var txt = noteText(el.getAttribute('data-fx-note'));
+        if (el.textContent !== txt) el.textContent = txt;
+      });
+    } catch (e) {}
+    try { if (mo) mo.takeRecords(); } catch (e) {}      /* our own writes are not news */
+  }
+  function watch(){
+    if (mo || !('MutationObserver' in window)) return;
+    var roots = [document.getElementById('planCards'), document.getElementById('miniPlans')]
+      .filter(function(x){ return !!x; });
+    if (!roots.length) return;
+    mo = new MutationObserver(function(){ paint(); });
+    roots.forEach(function(r){ mo.observe(r, { childList: true, characterData: true, subtree: true }); });
+  }
+
+  /* ------------------------------------------------------- country and rate */
+  function decide(loc, fx){
+    if (!/^[A-Z]{2}$/.test(loc || '') || loc === HOME || loc === 'XX') return null;
+    var cur = CUR[loc] || 'USD';
+    var rate = PEG[cur] || (fx && Number(fx[cur])) || 0;
+    if (!(rate > 0) || !isFinite(rate)){ cur = 'USD'; rate = PEG.USD; }
+    return { cur: cur, rate: rate, loc: loc };
+  }
+  function apply(d){
+    if (!d) return;
+    S.on = true; S.cur = d.cur; S.rate = d.rate; S.loc = d.loc;
+    paint();
+    watch();
+  }
+  function preview(){
+    try {
+      var v = new URLSearchParams(location.search).get('fxpreview');
+      return v && /^[A-Za-z]{2}$/.test(v) ? v.toUpperCase() : null;
+    } catch (e) { return null; }
+  }
+  function remembered(){ try { return sessionStorage.getItem(KEY); } catch (e) { return null; } }
+  function remember(loc){ try { sessionStorage.setItem(KEY, loc); } catch (e) {} }
+  /* Both requests are background work: `priority` keeps them out of the way of the
+     page's own loading. Browsers that do not know the option ignore it. */
+  function trace(){
+    return fetch(TRACE, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', priority: 'low' })
+      .then(function(r){ if (!r.ok) throw new Error('trace'); return r.text(); })
+      .then(function(t){
+        var m = /^loc=([A-Z0-9]{2})\s*$/m.exec(t);
+        if (!m) throw new Error('trace');
+        return m[1];
+      });
+  }
+  function loadFx(){
+    return fetch('./fx.json', { cache: 'no-cache', credentials: 'omit', priority: 'low' })
+      .then(function(r){ if (!r.ok) throw new Error('fx'); return r.json(); })
+      .then(function(j){
+        if (!j || j.base !== BASE || !j.rates || typeof j.rates !== 'object') throw new Error('fx');
+        var age = (Date.now() - Date.parse(j.date + 'T00:00:00Z')) / 864e5;
+        if (!(age >= -2 && age <= MAX_AGE_DAYS)) throw new Error('fx stale');
+        return j.rates;
+      });
+  }
+  function start(){
+    var forced = preview(), kept = forced ? null : remembered();
+    var where = forced ? Promise.resolve(forced)
+              : kept ? Promise.resolve(kept)
+              : trace().then(function(loc){ remember(loc); return loc; });
+    where.then(function(loc){
+      var cur = CUR[loc];
+      if (!cur || PEG[cur]) { apply(decide(loc, null)); return; }       /* fixed rate, or US dollars */
+      return loadFx().then(function(fx){ apply(decide(loc, fx)); },
+                           function(){ apply(decide(loc, null)); });   /* no fresh rate -> US dollars */
+    }).catch(function(){ /* no country: the page stays exactly as it was */ });
+  }
+
+  window.cbqFx = {
+    priceHTML: priceHTML,
+    noteHTML: noteHTML,
+    state: function(){ return { on: S.on, cur: S.cur, rate: S.rate, loc: S.loc }; }
+  };
+  try { start(); } catch (e) {}
 })();
 </script>
 
