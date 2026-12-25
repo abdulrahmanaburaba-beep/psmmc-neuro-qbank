@@ -19,6 +19,16 @@
 <script>if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <title>CerebrobanQ | Neurology Board Question Bank</title>
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
+<!-- Home Screen. With these, "Add to Home Screen" gives the bank its own icon and name and opens
+     it full screen. There is deliberately no service worker: the bank always needs the network,
+     and a cached copy of this file would keep residents on an old version after a deploy. -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="theme-color" content="#0A0E16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CerebrobanQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <!-- Applied before the first paint. Reading the choice here rather than from the app
      module is what stops a resident who has picked light from getting a flash of the
      dark bank on every load. -->
@@ -1108,459 +1118,1069 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2p
 }
 </style><style id="landing-style">
 /* =====================================================================
-   LANDING (new design, 4 Sep 2026). Scoped to #gate so the signed-in app
-   keeps its own theme untouched. The landing is dark by design regardless
-   of the viewer's theme toggle, so the palette is pinned here.
+   LANDING, 2027 design (staged 25 Dec 2026). Scoped to #gate, like the
+   design it replaces, so the signed-in app keeps its own theme untouched.
+   The landing is dark by design whatever the viewer's theme toggle says,
+   so every token it uses is pinned here.
+
+   Naming: a class that only this page uses starts with lx-. The sign-in
+   card keeps the names and ids the app module drives (gatebox, gtab,
+   gpanel, msg, hide, #email, #send, #otpRow ...), so no handler changes.
+   Motion is opt-in: everything rests in its finished state, keyframes only
+   say where it comes from, and none of it runs under reduced motion.
    ===================================================================== */
+@property --lx-beam{syntax:'<angle>';inherits:false;initial-value:20deg}
 #gate{
-  --bg:#0A0E16; --panel:#0F1420; --panel2:#151C2B; --line:#1F293B; --line-strong:#33405A;
-  --ink:#E9EDF5; --dim:#98A3B8; --faint:#728195;
+  --bg:#0A0E16; --bg-2:#0C1017; --panel:#0F1420; --panel2:#151C2B; --panel3:#1B2437;
+  --line:#1F293B; --line-strong:#33405A;
+  --ink:#E9EDF5; --dim:#98A3B8; --faint:#7C8AA0;
   --accent:#8098FF; --accent-solid:#4059E8; --accent-hi:#5068F0; --on-accent:#fff;
-  --ok:#3ECF8E;
-  color:var(--ink); background:var(--bg); min-height:100vh; position:relative; overflow-x:hidden;
-  display:block; padding:0; place-items:initial;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
+  --accent-dim:#2A3570; --accent-soft:rgba(128,152,255,.13);
+  --ok:#3ECF8E; --ok-bg:rgba(62,207,142,.12); --ok-line:rgba(62,207,142,.42);
+  --bad:#FB6E68; --bad-bg:rgba(251,110,104,.12); --bad-line:rgba(251,110,104,.42);
+  --warn:#E9B23C; --warn-bg:rgba(233,178,60,.12); --warn-line:rgba(233,178,60,.42);
+  --viz-2:#09A0AD; --viz-3:#0ABFCE; --viz-4:#54D8E6; --viz-5:#93EAF4;
+  --ring:0 0 0 3px var(--accent-soft);
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --f-num:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --spring:cubic-bezier(.34,1.42,.64,1);
+  display:block; position:relative; min-height:100vh; min-height:100dvh; padding:0; overflow:visible; place-items:initial;
+  background:radial-gradient(640px 440px at 50% -60px,rgba(128,152,255,.10),transparent 62%),var(--bg);
+  color:var(--ink); color-scheme:dark;
+  font-family:var(--f-ui); font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
-/* constellation backdrop: two soft glows + faint node/line pattern */
-#gate::before{
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
-  background:
-    radial-gradient(600px 420px at 12% 18%, rgba(128,152,255,.10), transparent 60%),
-    radial-gradient(520px 380px at 88% 22%, rgba(64,89,232,.08), transparent 60%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'><g fill='none' stroke='%238098FF' stroke-opacity='.10' stroke-width='1'><path d='M40 80 L200 40 L330 140 L520 60 L610 180'/><path d='M60 300 L180 420 L360 350 L470 480 L600 400'/><path d='M100 560 L260 500 L420 600'/><path d='M200 40 L180 420'/><path d='M330 140 L360 350'/><path d='M520 60 L470 480'/></g><g fill='%238098FF' fill-opacity='.35'><circle cx='40' cy='80' r='1.6'/><circle cx='200' cy='40' r='1.6'/><circle cx='330' cy='140' r='1.6'/><circle cx='520' cy='60' r='1.6'/><circle cx='610' cy='180' r='1.6'/><circle cx='60' cy='300' r='1.6'/><circle cx='180' cy='420' r='1.6'/><circle cx='360' cy='350' r='1.6'/><circle cx='470' cy='480' r='1.6'/><circle cx='600' cy='400' r='1.6'/><circle cx='100' cy='560' r='1.6'/><circle cx='260' cy='500' r='1.6'/><circle cx='420' cy='600' r='1.6'/></g></svg>");
-  background-repeat:no-repeat,no-repeat,repeat;
-  mask-image:linear-gradient(to bottom, #000 0, #000 1100px, transparent 1700px);
-  -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 1100px, transparent 1700px);
+@supports (transition-timing-function:linear(0,1)){
+  #gate{--spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
 }
-#gate::after{ display:none; content:none; }
-#gate::before{ height:auto; }
-#gate .land{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 24px 40px; background:none; border:0; box-shadow:none; }
-#gate a{ color:var(--accent); text-decoration:none; }
-#gate a:hover{ text-decoration:underline; }
-#gate .hide{ display:none !important; }
+/* the old grid and glow belonged to the previous landing */
+#gate::before,#gate::after{display:none;content:none}
+/* while the landing is on screen the page behind it is the same navy, so an overscroll never shows the app's ground */
+body:has(> #gate:not(.hide)){background:#0A0E16}
+#gate *,#gate *::before,#gate *::after{box-sizing:border-box}
+#gate :where(a){color:var(--accent);text-decoration:none;text-underline-offset:3px}
+#gate :where(a:hover){text-decoration:underline}
+#gate :where(b,strong){font-weight:700}
+/* the app styles every button, header and field on the page; none of that belongs on the landing */
+#gate :where(button){min-height:0;box-shadow:none;transition:none;font-weight:inherit}
+#gate :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#gate ::selection{background:rgba(128,152,255,.28);color:#fff}
+#gate .lx-page{position:relative;isolation:isolate;overflow-x:clip}
+@supports not (overflow:clip){ #gate .lx-page{overflow-x:hidden} }
+#gate .lx-nav{padding:0}
+/* the hero numbers count up in an overlay drawn from an attribute. The text itself is never touched, so the
+   live question count the app module writes into #qcount always wins, whenever the server answers. */
+#gate .lx-stats b[data-lx-roll]{position:relative;color:transparent}
+#gate .lx-stats b[data-lx-roll]::after{content:attr(data-lx-roll);position:absolute;left:0;top:0;color:#fff;white-space:nowrap}
+#gate .lx-stats b.lx-acc[data-lx-roll]::after{color:var(--accent)}
 
-/* ---- nav ---- */
-#gate .lnav{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); }
-#gate .lbrand{ display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; }
-#gate .lbrand b{ font-size:17px; letter-spacing:.01em; }
-#gate .lbrand .lby{ font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); padding-left:12px; border-left:1px solid var(--line); margin-left:2px; }
-#gate .lnavlinks{ display:flex; align-items:center; gap:22px; }
-#gate .lnavlinks a{ color:var(--dim); font-size:14.5px; }
-#gate .lnavlinks a:hover{ color:var(--ink); text-decoration:none; }
-#gate .lnavlinks .lnavbtn{ color:var(--bg); background:#fff; border-radius:8px; padding:9px 18px; font-weight:600; }
-#gate .lnavlinks .lnavbtn:hover{ background:#e9edf5; }
-
-/* ---- brand mark (reuses the site logo) ---- */
-#gate .brandmark{ width:32px; height:32px; display:inline-block; }
-#gate .brandmark.big{ width:118px; height:118px; }
-#gate .herologo{ width:150px; height:150px; border-radius:50%; display:grid; place-items:center; margin:0 0 26px -10px;
-  background:radial-gradient(circle, rgba(128,152,255,.18), rgba(128,152,255,0) 70%); }
-
-/* ---- hero ---- */
-#gate .hero{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(360px,460px); gap:48px; align-items:start; padding:56px 0 44px; }
-#gate .eyebrow{ display:flex; align-items:center; gap:10px; margin:0 0 18px; font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
-#gate .eyebrow i{ width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(128,152,255,.18); }
-#gate .heroh1{ font-size:clamp(40px,5.4vw,66px); line-height:1.02; letter-spacing:-.025em; margin:0 0 22px; font-weight:700; color:#fff; }
-#gate .pitch{ font-size:18px; line-height:1.55; color:var(--dim); margin:0 0 34px; max-width:560px; }
-#gate .statrow{ display:flex; flex-wrap:wrap; gap:0; }
-#gate .statchip{ display:flex; flex-direction:column; gap:4px; padding:4px 28px 4px 0; margin-right:28px; min-width:0; text-align:left;
-  background:none; border:0; border-right:1px solid var(--line); border-radius:0; backdrop-filter:none; -webkit-backdrop-filter:none; }
-#gate .statchip:last-child{ border-right:0; margin-right:0; padding-right:0; }
-#gate .statchip b{ font-size:30px; font-weight:700; letter-spacing:.02em; color:#fff; line-height:1; font-variant-numeric:tabular-nums; }
-#gate .statchip b.acc{ color:var(--accent); }
-#gate .statchip span{ font-size:13px; color:var(--dim); }
-
-/* ---- sign-in card ---- */
-#gate .gatebox{ position:relative; background:var(--panel); border:1px solid var(--line-strong); border-radius:12px; padding:0 0 22px; max-width:none; margin:0; box-shadow:0 30px 80px rgba(0,0,0,.45); backdrop-filter:none; -webkit-backdrop-filter:none; }
-#gate .gatebox::before,#gate .gatebox::after{ content:""; position:absolute; width:18px; height:18px; border:2px solid var(--accent); pointer-events:none; opacity:.8; }
-#gate .gatebox::before{ top:-8px; left:-8px; border-right:0; border-bottom:0; border-radius:3px 0 0 0; }
-#gate .gatebox::after{ bottom:-8px; right:-8px; border-left:0; border-top:0; border-radius:0 0 3px 0; }
-#gate .gtabs{ display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--line); }
-#gate .gtab{ background:none; border:0; border-bottom:2px solid transparent; color:var(--dim); font-size:15px; padding:16px 6px 14px; cursor:pointer; font-weight:500; border-radius:0; margin:0; width:auto; }
-#gate .gtab:hover{ color:var(--ink); }
-#gate .gtab.on{ color:#fff; border-bottom-color:var(--accent); }
-#gate .gpanel{ padding:24px 28px 0; }
-#gate .gatebox h1{ font-size:24px; margin:0 0 6px; font-weight:700; color:#fff; letter-spacing:-.01em; }
-#gate .gatebox .lede{ color:var(--dim); font-size:14.5px; line-height:1.5; margin:0 0 18px; }
-#gate .gatebox label{ display:block; font-size:13px; color:var(--dim); margin:0 0 6px; }
-#gate .gatebox input:not([type=checkbox]){ width:100%; box-sizing:border-box; background:var(--panel2); border:1px solid var(--line-strong); color:var(--ink); border-radius:8px; padding:12px 14px; font-size:15.5px; margin:0 0 12px; outline:none; }
-#gate .gatebox input:not([type=checkbox]):focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(128,152,255,.18); }
-#gate .gatebox button{ width:100%; box-sizing:border-box; border-radius:8px; padding:12px 16px; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--line-strong); background:var(--panel2); color:var(--ink); }
-#gate .gatebox button.primary{ background:var(--accent-solid); border-color:var(--accent-solid); color:#fff; }
-#gate .gatebox button.primary:hover{ background:var(--accent-hi); }
-#gate .gatebox button:disabled{ opacity:.6; cursor:default; }
-#gate .gatebox .gtab{ width:auto; padding:16px 6px 14px; background:none; border:0; border-bottom:2px solid transparent; }
-#gate .gatebox .gtab.on{ border-bottom-color:var(--accent); }
-#gate .glinks{ display:flex; justify-content:space-between; gap:12px; margin:14px 0 0; font-size:13.5px; }
-#gate .gatebox .priv{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); font-size:12.5px; color:var(--faint); line-height:1.5; }
-#gate .otprow,#gate .gatebuy,#gate .promobox{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
-#gate .gsub{ font-size:12.5px; color:var(--dim); margin-bottom:8px; }
-#gate .gatebox .msg{ margin:10px 0 0; border-radius:8px; padding:10px 12px; font-size:13.5px; line-height:1.45; }
-#gate .agree{ display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--dim); }
-#gate .agree input{ margin-top:3px; }
-#gate .miniplans{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-#gate .miniplan{ position:relative; display:flex; flex-direction:column; gap:4px; align-items:flex-start; padding:12px 12px; text-align:left; }
-#gate .miniplan b{ font-size:14px; color:#fff; }
-#gate .miniplan span{ font-size:13px; color:var(--dim); }
-#gate .miniplan i{ position:absolute; top:-9px; right:8px; font-style:normal; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); background:var(--panel); border:1px solid var(--accent); border-radius:4px; padding:1px 6px; }
-#gate .miniplan.best{ border-color:var(--accent); }
-#gate .miniplan.on{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(128,152,255,.18); }
-#gate .brow{ display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; }
-#gate .brow label{ grid-column:1/-1; margin-bottom:0; }
-#gate .brow input{ margin:0; }
-#gate .brow button{ width:auto; white-space:nowrap; }
-
-/* ---- sections ---- */
-#gate .landsec{ padding:64px 0 8px; }
-#gate .sechead{ display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,380px); gap:40px; align-items:end; margin-bottom:30px; }
-#gate .secnum{ font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin:0 0 14px; }
-#gate .sech2{ font-size:clamp(30px,3.6vw,42px); line-height:1.08; letter-spacing:-.02em; margin:0; font-weight:700; color:#fff; }
-#gate .secaside{ color:var(--dim); font-size:16px; line-height:1.55; margin:0; }
-#gate .feats{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--panel); }
-#gate .feats li{ padding:28px 28px 30px; display:flex; flex-direction:column; gap:10px; background:transparent; border:0; border-right:1px solid var(--line); border-bottom:1px solid var(--line); border-radius:0; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; transform:none; transition:none; }
-#gate .feats li:hover{ transform:none; box-shadow:none; border-color:var(--line); }
-#gate .feats li:nth-child(3n){ border-right:0; }
-#gate .feats li:nth-child(n+4){ border-bottom:0; }
-#gate .feats i{ font-style:normal; font-size:11px; letter-spacing:.18em; color:var(--accent); }
-#gate .feats b{ font-size:18px; color:#fff; font-weight:600; }
-#gate .feats span{ color:var(--dim); font-size:14.5px; line-height:1.55; }
-
-/* plans */
-#gate .plans{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-#gate .plan{ background:var(--panel); border:1px solid var(--line-strong); border-radius:12px; padding:26px 28px 28px; display:flex; flex-direction:column; gap:6px; position:relative; }
-#gate .plan.best{ border-color:var(--accent); box-shadow:0 0 0 1px rgba(128,152,255,.25), 0 24px 60px rgba(64,89,232,.15); }
-#gate .pname{ display:flex; justify-content:space-between; align-items:center; color:var(--dim); font-size:15px; margin-bottom:8px; }
-#gate .pbadge{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:3px 8px; }
-#gate .pprice{ display:flex; align-items:baseline; gap:8px; }
-#gate .pprice b{ font-size:46px; font-weight:700; letter-spacing:-.02em; color:#fff; line-height:1; font-variant-numeric:tabular-nums; }
-#gate .pprice span{ color:var(--dim); font-size:14px; }
-#gate .pnote{ color:var(--faint); font-size:13.5px; margin:6px 0 18px; padding-bottom:18px; border-bottom:1px solid var(--line); }
-#gate .pnote em{ color:var(--ok); font-style:normal; }
-#gate .pfeats{ list-style:none; margin:0 0 22px; padding:0; display:flex; flex-direction:column; gap:10px; color:var(--dim); font-size:14.5px; }
-#gate .plan button{ margin-top:auto; width:100%; border-radius:8px; padding:12px 16px; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--line-strong); background:transparent; color:var(--ink); }
-#gate .plan button:hover{ border-color:var(--accent); }
-#gate .plan button.primary{ background:var(--accent-solid); border-color:var(--accent-solid); color:#fff; }
-#gate .plan button.primary:hover{ background:var(--accent-hi); }
-#gate .plansnote{ color:var(--faint); font-size:13.5px; margin:22px 0 0; }
-
-/* directors */
-#gate .dirsec{ padding-top:64px; }
-#gate .dirgrid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,520px); gap:44px; align-items:center; background:var(--panel); border:1px solid var(--line-strong); border-radius:12px; padding:48px 52px; }
-#gate .dirblurb{ color:var(--dim); font-size:16px; line-height:1.6; margin:18px 0 26px; max-width:420px; }
-#gate .dirgrid button.primary{ width:auto; background:var(--accent-solid); border:1px solid var(--accent-solid); color:#fff; border-radius:8px; padding:12px 22px; font-size:15px; font-weight:600; cursor:pointer; }
-#gate .dirgrid button.primary:hover{ background:var(--accent-hi); }
-#gate .dirnote{ color:var(--faint); font-size:13px; margin:14px 0 0; }
-#gate .perks{ border:1px solid var(--line-strong); border-radius:10px; overflow:hidden; background:var(--bg); }
-#gate .perk{ display:grid; grid-template-columns:86px 1fr; gap:14px; padding:20px 22px; border-bottom:1px solid var(--line); }
-#gate .perk:last-child{ border-bottom:0; }
-#gate .perk b{ color:var(--accent); font-size:16px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.02em; padding-top:2px; }
-#gate .perk strong{ display:block; color:#fff; font-size:15.5px; margin-bottom:4px; }
-#gate .perk span{ color:var(--dim); font-size:13.5px; line-height:1.5; }
-
-/* footer */
-#gate .landfoot{ margin-top:72px; padding-top:44px; border-top:1px solid var(--line); }
-#gate .fcols{ display:grid; grid-template-columns:repeat(4,1fr); gap:32px; }
-#gate .landfoot h3{ font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin:0 0 14px; font-weight:600; }
-#gate .landfoot p{ color:var(--dim); font-size:13.5px; line-height:1.6; margin:0 0 10px; }
-#gate .landfoot .fdim{ color:var(--faint); }
-#gate .crbadge{ display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--line-strong); border-radius:10px; padding:14px 16px; margin-top:12px; font-size:12.5px; color:var(--dim); }
-#gate .crbadge .seal{ width:42px; height:42px; border-radius:6px; display:inline-block; background-size:cover; }
-#gate .crbadge .crno{ display:block; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:11.5px; color:var(--faint); margin-top:4px; }
-#gate .crbadge .verify{ grid-column:1/-1; justify-self:end; font-weight:600; }
-#gate .social{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
-#gate .social a{ display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--line); border-radius:999px; color:inherit; text-decoration:none; font-size:14px; font-weight:600; }
-#gate .social a:hover{ border-color:currentColor; }
-#gate .social svg{ width:18px; height:18px; fill:currentColor; flex:none; }
-#gate .fbar{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:36px; padding-top:20px; border-top:1px solid var(--line); color:var(--faint); font-size:13px; }
-
-/* responsive */
+#gate .lx-wrap{max-width:1228px;margin:0 auto;padding:0 24px}
+#gate .lx-skip{position:absolute;left:16px;top:12px;z-index:60;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;background:#fff;color:#0A0E16;border-radius:8px;font-weight:600}
+#gate .lx-skip:focus{width:auto;height:auto;padding:10px 14px;clip-path:none}
+#gate .lx-bgfield{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640'><g fill='none' stroke='%238098FF' stroke-opacity='.10' stroke-width='1'><path d='M40 80 L200 40 L330 140 L520 60 L610 180'/><path d='M60 300 L180 420 L360 350 L470 480 L600 400'/><path d='M100 560 L260 500 L420 600'/><path d='M200 40 L180 420'/><path d='M330 140 L360 350'/><path d='M520 60 L470 480'/></g><g fill='%238098FF' fill-opacity='.35'><circle cx='40' cy='80' r='1.6'/><circle cx='200' cy='40' r='1.6'/><circle cx='330' cy='140' r='1.6'/><circle cx='520' cy='60' r='1.6'/><circle cx='610' cy='180' r='1.6'/><circle cx='60' cy='300' r='1.6'/><circle cx='180' cy='420' r='1.6'/><circle cx='360' cy='350' r='1.6'/><circle cx='470' cy='480' r='1.6'/><circle cx='600' cy='400' r='1.6'/><circle cx='100' cy='560' r='1.6'/><circle cx='260' cy='500' r='1.6'/><circle cx='420' cy='600' r='1.6'/></g></svg>") 0 0/640px 640px repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 1500px,transparent 2700px);
+  mask-image:linear-gradient(to bottom,#000 0,#000 1500px,transparent 2700px)}
+#gate.lx-3d .lx-bgfield{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 520px,#000 900px,#000 1500px,transparent 2700px);
+  mask-image:linear-gradient(to bottom,transparent 0,transparent 520px,#000 900px,#000 1500px,transparent 2700px)}
+#gate .lx-nav{position:sticky;top:0;z-index:30;background:rgba(10,14,22,.66);border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(160%) blur(16px);backdrop-filter:saturate(160%) blur(16px)}
+#gate .lx-nav-in{display:flex;align-items:center;gap:16px;height:64px}
+#gate .lx-brand{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;color:var(--ink)}
+#gate .lx-brand:hover{text-decoration:none}
+#gate .lx-brand b{font-size:17px;font-weight:700;letter-spacing:.01em}
+#gate .lx-by{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);padding-left:12px;border-left:1px solid var(--line);margin-left:2px}
+#gate .lx-navlinks{display:flex;gap:28px}
+#gate .lx-navlinks a{position:relative;padding:12px 2px;color:var(--dim);font-size:14.5px}
+#gate .lx-navlinks a:hover{color:var(--ink);text-decoration:none}
+#gate .lx-navlinks a::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:1px;background:var(--accent);scale:0 1;transform-origin:0 50%;transition:scale .3s var(--ease-out)}
+#gate .lx-navlinks a:hover::after{scale:1 1}
+#gate .lx-navbtn{display:inline-flex;align-items:center;height:44px;padding:0 20px;margin-left:12px;border-radius:9px;background:#fff;color:#0A0E16;font-weight:600;font-size:15px;transition:background .15s}
+#gate .lx-navbtn:hover{background:#E9EDF5;text-decoration:none}
+#gate .lx-navprog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--accent-solid),var(--accent));transform-origin:0 50%;scale:0 1}
+#gate .lx-hero{position:relative;padding:34px 0 76px;
+  background:radial-gradient(640px 440px at 9% 130px,rgba(128,152,255,.10),transparent 62%),radial-gradient(560px 420px at 90% 200px,rgba(64,89,232,.10),transparent 62%)}
+#gate .lx-stagewrap{position:absolute;inset:0;z-index:0;pointer-events:none;content-visibility:auto;contain-intrinsic-size:auto none auto 760px}
+#gate .lx-stage{display:block;width:100%;height:100%;opacity:0;transition:opacity .7s ease}
+#gate.lx-3d .lx-stage{opacity:1}
+#gate .lx-hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,460px);column-gap:64px;align-items:center}
+#gate .lx-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 22px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+#gate .lx-eyebrow i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(128,152,255,.18)}
+#gate .lx-h1{margin:0 0 26px;font-size:clamp(42px,5.9vw,80px);line-height:.99;letter-spacing:-.034em;font-weight:700;color:#fff}
+#gate .lx-h1 .lx-ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+#gate .lx-h1 .lx-ln>span{display:inline-block}
+#gate .lx-pitch{margin:0 0 38px;max-width:33em;font-size:clamp(16.5px,1.32vw,18.5px);line-height:1.55;color:var(--dim);text-wrap:pretty}
+#gate .lx-stats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;row-gap:18px}
+#gate .lx-stats li{display:flex;flex-direction:column;gap:6px;padding:4px 28px 4px 0;margin-right:28px;border-right:1px solid var(--line)}
+#gate .lx-stats li:last-child{border-right:0;margin-right:0;padding-right:0}
+#gate .lx-stats b{font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#gate .lx-stats b.lx-acc{color:var(--accent)}
+#gate .lx-stats span{font-size:13px;color:var(--dim)}
+#gate .lx-hero-side{--orb:clamp(420px,39vw,560px);position:relative;display:flex;flex-direction:column;align-items:center}
+#gate .lx-orb{position:relative;flex:none;width:var(--orb);height:var(--orb);margin-bottom:calc(var(--orb) * -.47);color:var(--accent)}
+#gate .lx-orb::before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle,rgba(128,152,255,.16),rgba(128,152,255,0) 68%)}
+#gate .lx-reticle{position:absolute;inset:0;width:100%;height:100%}
+#gate .lx-emblem{position:absolute;inset:27%;background:var(--accent);transition:opacity .9s ease,scale .9s var(--ease-out);
+  -webkit-mask:url(./logo.svg) center/contain no-repeat;mask:url(./logo.svg) center/contain no-repeat}
+#gate.lx-3d .lx-emblem{opacity:0;scale:.8}
+#gate .lx-motion{position:absolute;top:calc(var(--orb) * .035);right:0;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 10px;
+  border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,20,32,.74);color:var(--dim);font:500 12.5px/1 var(--f-ui);cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:color .15s,border-color .15s}
+#gate .lx-motion:hover{color:var(--ink);border-color:var(--accent)}
+#gate .lx-motion svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#gate .lx-motion .lx-i-play{display:none;fill:currentColor;stroke:none}
+#gate.lx-still .lx-motion .lx-i-play{display:block}
+#gate.lx-still .lx-motion .lx-i-pause{display:none}
+#gate .lx-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:11px 18px;border:1px solid var(--line-strong);border-radius:9px;
+  background:rgba(21,28,43,.92);color:var(--ink);font:600 15px/1.2 var(--f-ui);cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+#gate .lx-btn:hover{border-color:var(--accent)}
+#gate .lx-btn:active{transform:translateY(1px) scale(.992)}
+#gate .lx-btn.primary{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+#gate .lx-btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+#gate .lx-btn.lx-auto{width:auto;padding:12px 24px}
+#gate .lx-linkbtn{appearance:none;padding:6px 0;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
+#gate .lx-linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+#gate .lx-sec{position:relative;padding:92px 0 8px;scroll-margin-top:40px}
+#gate .lx-sechead{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,380px);gap:40px;align-items:end;margin-bottom:34px}
+#gate .lx-secnum{margin:0 0 14px;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+#gate .lx-h2{margin:0;font-size:clamp(30px,3.7vw,46px);line-height:1.06;letter-spacing:-.024em;font-weight:700;color:#fff;text-wrap:balance}
+#gate .lx-aside{margin:0;color:var(--dim);font-size:16px;line-height:1.55}
+#gate .lx-bento{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--line)}
+#gate .lx-cell{position:relative;display:flex;flex-direction:column;gap:24px;min-width:0;padding:28px;background:var(--panel)}
+#gate .lx-cell::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(128,152,255,.075),transparent 65%)}
+#gate .lx-c-worked{grid-column:span 4;flex-direction:row;gap:28px}
+#gate .lx-c-worked .lx-cell-txt{flex:0 0 36%}
+#gate .lx-c-exam,#gate .lx-c-current,#gate .lx-c-keys,#gate .lx-c-topics{grid-column:span 2}
+#gate .lx-c-devices{grid-column:span 6;flex-direction:row;align-items:center;gap:28px}
+#gate .lx-c-devices .lx-cell-txt{flex:0 0 36%}
+#gate .lx-c-devices .lx-demo{flex:1;margin-top:0}
+#gate .lx-cell-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+#gate .lx-cell-txt i{font-style:normal;font-size:11px;letter-spacing:.18em;color:var(--accent)}
+#gate .lx-cell-txt b{font-size:18px;font-weight:600;color:#fff}
+#gate .lx-cell-txt span{color:var(--dim);font-size:14.5px;line-height:1.55}
+#gate .lx-demo{position:relative;z-index:1;margin-top:auto}
+#gate .lx-sk{display:block;width:100%;height:6px;border-radius:3px;background:#26324A;transform-origin:0 50%}
+#gate .lx-s80{width:80%}
+#gate .lx-s70{width:70%}
+#gate .lx-s60{width:60%}
+#gate .lx-s50{width:50%}
+#gate .lx-s40{width:40%}
+#gate .lx-worked{flex:1;min-width:0;margin-top:0;display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+#gate .lx-w-stem{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+#gate .lx-w-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+#gate .lx-w-l{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--dim);font:700 11px/1 var(--f-ui)}
+#gate .lx-w-opt.lx-ok{border-color:var(--ok);background:rgba(62,207,142,.12);box-shadow:inset 3px 0 0 var(--ok)}
+#gate .lx-w-opt.lx-ok .lx-w-l{background:var(--ok);border-color:var(--ok);color:#04160D}
+#gate .lx-w-opt.lx-ok .lx-sk{background:rgba(62,207,142,.34)}
+#gate .lx-w-mark{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ok);white-space:nowrap}
+#gate .lx-w-exp{display:flex;flex-direction:column;gap:11px;margin-top:6px;padding:13px 14px;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;background:var(--panel2)}
+#gate .lx-w-row{display:flex;flex-direction:column;gap:6px}
+#gate .lx-w-k{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+#gate .lx-w-row.lx-ref .lx-w-k{color:var(--dim)}
+#gate .lx-exam{display:flex;flex-direction:column;gap:10px}
+#gate .lx-ex-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--dim)}
+#gate .lx-ex-top .lx-num{font-family:var(--f-num);color:var(--faint)}
+#gate .lx-ex-bp{display:flex;gap:3px;height:30px}
+#gate .lx-ex-bp i{border-radius:4px;transform-origin:50% 100%}
+#gate .lx-w16{flex:16;background:var(--viz-4)}
+#gate .lx-w11{flex:11;background:var(--viz-3)}
+#gate .lx-w8{flex:8;background:var(--viz-2)}
+#gate .lx-ex-cap{font-size:12px;color:var(--faint)}
+#gate .lx-ex-band{position:relative;display:flex;height:8px;margin-top:18px;container-type:inline-size}
+#gate .lx-ex-band span{height:100%}
+#gate .lx-bf{flex:50;border-radius:4px 0 0 4px;background:rgba(251,110,104,.62)}
+#gate .lx-bbf{flex:10;background:rgba(251,110,104,.3)}
+#gate .lx-bbp{flex:10;background:rgba(233,178,60,.62)}
+#gate .lx-bp{flex:30;border-radius:0 4px 4px 0;background:rgba(62,207,142,.62)}
+#gate .lx-ex-pin{position:absolute;left:-1px;top:-5px;width:2px;height:18px;border-radius:1px;background:#fff;translate:72cqw 0}
+#gate .lx-ex-pin::after{content:"";position:absolute;left:-4px;top:-7px;width:10px;height:10px;border-radius:50%;background:#fff}
+#gate .lx-ex-ticks{position:relative;height:16px;font:11px/1.4 var(--f-num);color:var(--faint)}
+#gate .lx-ex-ticks span{position:absolute;translate:-50% 0}
+#gate .lx-t50{left:50%}
+#gate .lx-t60{left:60%}
+#gate .lx-t70{left:70%}
+#gate .lx-ex-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:2px}
+#gate .lx-ex-res b{font-size:34px;font-weight:800;line-height:1;color:var(--ok);font-variant-numeric:tabular-nums}
+#gate .lx-ex-res .lx-band{padding:3px 10px;border:1px solid var(--ok);border-radius:999px;color:var(--ok);font-size:12px;font-weight:600}
+#gate .lx-ex-res small{margin-left:auto;font-size:11.5px;color:var(--faint)}
+#gate .lx-current{display:flex;flex-direction:column;gap:10px}
+#gate .lx-cur{display:flex;align-items:center;gap:12px}
+#gate .lx-cur .lx-sk{flex:1;width:auto}
+#gate .lx-chip{padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap}
+#gate .lx-chip.lx-flag{border-color:rgba(233,178,60,.42);background:rgba(233,178,60,.12);color:var(--warn);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}
+#gate .lx-keys{display:flex;justify-content:center;padding:2px 0 16px}
+#gate .lx-kb{display:grid;grid-template-columns:repeat(4,50px);gap:12px 11px;transform:perspective(720px) rotateX(40deg) rotateZ(-13deg);transform-style:preserve-3d}
+#gate .lx-key{display:grid;place-items:center;height:50px;border:1px solid #3A4763;border-radius:9px;background:linear-gradient(#27324C,#1B2338);color:var(--ink);font:600 15px/1 var(--f-num);
+  box-shadow:0 1px 0 #121829,0 2px 0 #121829,0 3px 0 #121829,0 4px 0 #101526,0 5px 0 #0E1322,0 6px 0 #0C101E,0 7px 0 #0B0F1C,0 16px 20px rgba(0,0,0,.55)}
+#gate .lx-k-p{grid-column:1/span 2}
+#gate .lx-k-n{grid-column:3/span 2}
+#gate .lx-topics{display:flex;flex-direction:column;gap:10px}
+#gate .lx-tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:baseline;font-size:13px;color:var(--dim)}
+#gate .lx-tp-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gate .lx-trk{grid-column:1/-1;grid-row:2;display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.08)}
+#gate .lx-bar{display:block;height:100%;border-radius:4px;background:var(--viz-2);transform-origin:0 50%}
+#gate .lx-b54{width:54%}
+#gate .lx-b63{width:63%}
+#gate .lx-b71{width:71%}
+#gate .lx-b78{width:78%}
+#gate .lx-b86{width:86%}
+#gate .lx-tp b{text-align:right;color:var(--ink);font:600 12.5px/1 var(--f-num)}
+#gate .lx-tp.lx-weak .lx-tp-n{color:#fff;font-weight:600}
+#gate .lx-tp.lx-weak .lx-bar{background:var(--viz-5)}
+#gate .lx-topics small,#gate .lx-devices small{font-size:11.5px;color:var(--faint)}
+#gate .lx-devices{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+#gate .lx-dv{display:flex;flex-direction:column;gap:7px}
+#gate .lx-phone{width:66px;height:120px;padding:16px 9px;border:1.5px solid var(--line-strong);border-radius:13px;background:var(--bg)}
+#gate .lx-laptop{align-items:center;gap:0}
+#gate .lx-dv-screen{display:flex;flex-direction:column;gap:7px;width:196px;height:116px;padding:16px 18px;border:1.5px solid var(--line-strong);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg)}
+#gate .lx-dv-base{display:block;width:232px;height:8px;border-radius:0 0 9px 9px;background:var(--line-strong)}
+#gate .lx-dv-bar{display:block;height:5px;margin-bottom:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+#gate .lx-dv-bar i{display:block;width:62%;height:100%;border-radius:3px;background:var(--accent);transform-origin:0 50%}
+#gate .lx-dv-link{position:relative;align-self:center;width:54px;height:2px;margin-bottom:6px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 4px,transparent 4px 8px)}
+#gate .lx-dv-link i{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(128,152,255,.18);translate:46px 0}
+#gate .lx-app{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:center;min-height:236px;margin-top:14px;padding:0 64px 0 36px;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;
+  background:radial-gradient(560px 320px at 88% 110%,rgba(128,152,255,.20),transparent 70%),var(--panel);scroll-margin-top:96px}
+#gate .lx-app-copy{padding:32px 0}
+#gate .lx-h3{margin:0 0 10px;font-size:clamp(22px,2.3vw,30px);line-height:1.12;letter-spacing:-.022em;font-weight:700;color:#fff}
+#gate .lx-app-copy p{margin:0 0 22px;max-width:33em;color:var(--dim);font-size:15.5px;line-height:1.55;text-wrap:pretty}
+#gate .lx-app-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+#gate .lx-hs{align-self:end;padding-top:24px;perspective:1000px}
+#gate .lx-hs-phone{position:relative;width:252px;height:212px;padding:34px 24px 0;border:1.5px solid #46557A;border-bottom:0;border-radius:34px 34px 0 0;background:linear-gradient(180deg,#101829,#0A0E16);
+  transform:rotateY(-18deg) rotateX(8deg);transform-origin:50% 100%;box-shadow:-26px 20px 56px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+#gate .lx-hs-phone::before{content:"";position:absolute;top:13px;left:50%;width:60px;height:7px;border-radius:3px;background:var(--panel3);translate:-50% 0}
+#gate .lx-hs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 13px}
+#gate .lx-hs-grid>i{display:block;aspect-ratio:1;border-radius:26%;background:rgba(255,255,255,.08)}
+#gate .lx-hs-app{position:relative;display:block}
+#gate .lx-hs-app .ag-tile{width:100%;aspect-ratio:1}
+#gate .lx-hs-app em{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;color:var(--ink);font-style:normal;font-size:8.5px;font-weight:500;white-space:nowrap}
+#gate .lx-applink{appearance:none;position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:14px 0 0;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--dim);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+#gate .lx-applink .ag-tile{flex:none;width:26px;height:26px}
+#gate .lx-applink b{color:var(--accent);font-weight:600}
+#gate .lx-applink:hover b{text-decoration:underline;text-underline-offset:3px}
+#gate .lx-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:1500px}
+#gate .lx-plan{position:relative;display:flex;flex-direction:column;gap:6px;padding:28px 28px 30px;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel);
+  transform-style:preserve-3d;transition:transform .6s var(--ease-out),box-shadow .3s}
+#gate .lx-plan.best{border-color:var(--accent);box-shadow:0 0 0 1px rgba(128,152,255,.25),0 24px 60px rgba(64,89,232,.18)}
+#gate .lx-beam{position:absolute;inset:-1px;padding:1px;border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--lx-beam),rgba(255,255,255,0) 0 64%,rgba(128,152,255,.9) 80%,#fff 86%,rgba(128,152,255,.9) 92%,rgba(255,255,255,0) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#gate .lx-pname{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--dim);font-size:15px}
+#gate .lx-pbadge{padding:3px 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+#gate .lx-pprice{display:flex;align-items:baseline;gap:8px;transition:transform .5s var(--ease-out)}
+#gate .lx-tilting .lx-pprice{transform:translateZ(30px)}
+#gate .lx-pprice b{font-size:54px;font-weight:700;letter-spacing:-.025em;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#gate .lx-pprice span{color:var(--dim);font-size:14px}
+#gate .lx-pnote{margin:6px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line);color:var(--faint);font-size:13.5px}
+#gate .lx-pnote em{color:var(--ok);font-style:normal}
+#gate .lx-pfeats{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--dim);font-size:14.5px}
+#gate .lx-plan .lx-btn{margin-top:auto;background:transparent;transition:background .15s,border-color .15s,transform .5s var(--ease-out)}
+#gate .lx-plan.lx-tilting .lx-btn{transform:translateZ(20px)}
+#gate .lx-plan .lx-btn.primary{background:var(--accent-solid)}
+#gate .lx-plan .lx-btn.primary:hover{background:var(--accent-hi)}
+#gate .lx-plansnote{margin:22px 0 0;color:var(--faint);font-size:13.5px}
+#gate .lx-dirgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,520px);gap:44px;align-items:center;padding:52px;border:1px solid var(--line-strong);border-radius:14px;background:var(--panel)}
+#gate .lx-dirblurb{margin:18px 0 26px;max-width:26em;color:var(--dim);font-size:16px;line-height:1.6}
+#gate .lx-dirnote{margin:14px 0 0;color:var(--faint);font-size:13px}
+#gate .lx-perks{list-style:none;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;background:var(--bg)}
+#gate .lx-perk{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:20px 22px;border-bottom:1px solid var(--line)}
+#gate .lx-perk:last-child{border-bottom:0}
+#gate .lx-perk b{padding-top:2px;color:var(--accent);font:600 16px/1.3 var(--f-num);letter-spacing:.02em}
+#gate .lx-perk strong{display:block;margin-bottom:4px;color:#fff;font-size:15.5px}
+#gate .lx-perk span{color:var(--dim);font-size:13.5px;line-height:1.5}
+#gate .lx-foot{margin-top:84px;padding:46px 0 40px;border-top:1px solid var(--line)}
+#gate .lx-fcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+#gate .lx-foot h3{margin:0 0 14px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+#gate .lx-foot h3.lx-gap{margin-top:24px}
+#gate .lx-foot p{margin:0 0 10px;color:var(--dim);font-size:13.5px;line-height:1.6}
+#gate .lx-foot p b{color:var(--ink);font-weight:600}
+#gate .lx-fdim{color:var(--faint)}
+#gate .lx-social{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#gate .lx-social a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;color:var(--dim);font-size:14px;font-weight:600;transition:color .15s,border-color .15s}
+#gate .lx-social a:hover{color:var(--ink);border-color:var(--line-strong);text-decoration:none}
+#gate .lx-social svg{flex:none;width:18px;height:18px}
+#gate .lx-fbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13px}
+@media (max-width:1180px){
+#gate .lx-stats{display:grid;grid-template-columns:auto auto;justify-content:start;gap:20px 0}
+#gate .lx-stats li:nth-child(2n){border-right:0;margin-right:0;padding-right:0}
+}
+@media (max-width:1100px){
+#gate .lx-hero-grid{column-gap:40px}
+#gate .lx-dirgrid{padding:40px}
+}
 @media (max-width:980px){
-  #gate .hero{ grid-template-columns:1fr; gap:36px; padding-top:36px; }
-  #gate .sechead{ grid-template-columns:1fr; gap:14px; }
-  #gate .feats{ grid-template-columns:repeat(2,1fr); }
-  #gate .feats li:nth-child(3n){ border-right:1px solid var(--line); }
-  #gate .feats li:nth-child(2n){ border-right:0; }
-  #gate .feats li:nth-child(n+4){ border-bottom:1px solid var(--line); }
-  #gate .feats li:nth-child(n+5){ border-bottom:0; }
-  #gate .plans{ grid-template-columns:1fr; }
-  #gate .dirgrid{ grid-template-columns:1fr; padding:32px 28px; }
-  #gate .fcols{ grid-template-columns:repeat(2,1fr); }
-  #gate .lnavlinks a:not(.lnavbtn){ display:none; }
+#gate .lx-navlinks{display:none}
+#gate .lx-hero{padding:6px 0 60px}
+#gate .lx-hero-grid{grid-template-columns:minmax(0,1fr)}
+#gate .lx-hero-side{display:contents}
+#gate .lx-orb{order:-1;--orb:min(74vw,330px);justify-self:center;margin:0 0 10px}
+#gate .lx-hero-copy{margin-bottom:44px}
+#gate .lx-h1{font-size:clamp(42px,8.6vw,72px)}
+#gate .lx-stats{display:flex;gap:0;row-gap:18px}
+#gate .lx-stats li:nth-child(2n){border-right:1px solid var(--line);margin-right:28px;padding-right:28px}
+#gate .lx-stats li:last-child{border-right:0;margin-right:0;padding-right:0}
+#gate .lx-motion{min-height:44px;top:10px}
+#gate .lx-sec{padding-top:72px}
+#gate .lx-sechead{grid-template-columns:minmax(0,1fr);gap:14px}
+#gate .lx-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gate .lx-c-worked,#gate .lx-c-exam,#gate .lx-c-topics,#gate .lx-c-devices{grid-column:span 2}
+#gate .lx-c-current,#gate .lx-c-keys{grid-column:span 1}
+#gate .lx-plans{grid-template-columns:minmax(0,1fr)}
+#gate .lx-dirgrid{grid-template-columns:minmax(0,1fr);padding:32px 28px}
+#gate .lx-fcols{grid-template-columns:repeat(2,minmax(0,1fr))}
+#gate .lx-app{grid-template-columns:minmax(0,1fr);padding:0 28px}
+#gate .lx-app-copy{padding:30px 0 0}
+#gate .lx-hs{justify-self:center;padding-top:24px}
+#gate .lx-applink{justify-self:center}
 }
-@media (max-width:600px){
-  #gate .land{ padding:0 16px 32px; }
-  #gate .feats{ grid-template-columns:1fr; }
-  #gate .feats li{ border-right:0 !important; border-bottom:1px solid var(--line) !important; }
-  #gate .feats li:last-child{ border-bottom:0 !important; }
-  #gate .fcols{ grid-template-columns:1fr; }
-  #gate .statrow{ display:grid; grid-template-columns:1fr 1fr; gap:16px 0; }
-  #gate .statchip{ padding-right:14px; margin-right:14px; }
-  #gate .statchip:nth-child(2n){ border-right:0; }
-  #gate .statchip b{ font-size:26px; }
-  #gate .gtab{ font-size:12.5px; padding:14px 2px 12px; white-space:nowrap; }
-  #gate .gpanel{ padding:20px 18px 0; }
-  #gate .miniplans{ grid-template-columns:1fr; }
-  #gate .lbrand .lby{ display:none; }
+@media (max-width:640px){
+#gate .lx-wrap{padding:0 16px}
+#gate .lx-sec{padding-top:64px}
+#gate .lx-by{display:none}
+#gate .lx-navbtn{margin-left:0}
+#gate .lx-h1{font-size:clamp(40px,12.4vw,56px)}
+#gate .lx-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 0}
+#gate .lx-stats li{margin-right:16px;padding-right:16px}
+#gate .lx-stats li:nth-child(2n){border-right:0;margin-right:0;padding-right:0}
+#gate .lx-stats b{font-size:27px}
+#gate .lx-bento{grid-template-columns:minmax(0,1fr)}
+#gate .lx-c-worked,#gate .lx-c-exam,#gate .lx-c-topics,#gate .lx-c-devices,#gate .lx-c-current,#gate .lx-c-keys{grid-column:auto}
+#gate .lx-c-worked,#gate .lx-c-devices{flex-direction:column;align-items:stretch;gap:22px}
+#gate .lx-c-worked .lx-cell-txt,#gate .lx-c-devices .lx-cell-txt,#gate .lx-c-worked .lx-demo,#gate .lx-c-devices .lx-demo{flex:none}
+#gate .lx-motion{width:44px;padding:0;justify-content:center}
+#gate .lx-motion span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gate .lx-cell{padding:24px 20px}
+#gate .lx-dv-screen{width:150px;height:96px}
+#gate .lx-dv-base{width:182px}
+#gate .lx-plan{padding:24px 22px 26px}
+#gate .lx-dirgrid{padding:26px 20px}
+#gate .lx-perk{grid-template-columns:70px minmax(0,1fr);padding:18px 16px}
+#gate .lx-fcols{grid-template-columns:minmax(0,1fr)}
+#gate .lx-foot{margin-top:56px}
+#gate .lx-app{padding:0 20px}
+#gate .lx-app-copy{padding-top:26px}
+#gate .lx-app-acts .lx-btn{width:100%}
 }
+@media (hover:hover) and (pointer:fine){
+#gate .lx-cell:hover::after{opacity:1}
+}
+@media (prefers-reduced-motion:no-preference){
+@keyframes lx-lineup{from{translate:0 110%}}
+@keyframes lx-fadeup{from{opacity:0;translate:0 14px}}
+@keyframes lx-gatein{from{opacity:0;translate:0 28px;scale:.985}}
+@keyframes lx-lock-a{from{opacity:0;translate:-16px -16px}}
+@keyframes lx-lock-b{from{opacity:0;translate:16px 16px}}
+@keyframes lx-ringin{from{opacity:0;scale:.86}}
+@keyframes lx-spin{to{rotate:360deg}}
+@keyframes lx-ping{0%{box-shadow:0 0 0 0 rgba(128,152,255,.55)}70%,100%{box-shadow:0 0 0 10px rgba(128,152,255,0)}}
+@keyframes lx-panel{from{opacity:0;translate:0 8px}}
+@keyframes lx-pop{from{opacity:0;scale:.6}}
+@keyframes lx-rise{from{opacity:0;translate:0 10px}}
+@keyframes lx-draw{from{scale:0 1}}
+@keyframes lx-grow{from{scale:1 0}}
+@keyframes lx-ok{from{border-color:var(--line);background:var(--panel2);box-shadow:inset 0 0 0 var(--ok)}55%{scale:1.02}}
+@keyframes lx-okl{from{background:var(--bg);border-color:var(--line);color:var(--dim)}}
+@keyframes lx-oksk{from{background:#26324A}}
+@keyframes lx-pin{from{translate:0 0}}
+@keyframes lx-key{0%,100%{translate:0 0}28%,62%{translate:0 5px;background:var(--accent-solid);border-color:var(--accent);color:#fff;
+    box-shadow:0 1px 0 #1C2A78,0 2px 0 #18246A,0 6px 12px rgba(64,89,232,.5)}}
+@keyframes lx-travel{from{translate:0 0}}
+@keyframes lx-flag{0%{box-shadow:0 0 0 0 rgba(233,178,60,.5)}100%{box-shadow:0 0 0 12px rgba(233,178,60,0)}}
+#gate .lx-h1 .lx-ln>span{animation:lx-lineup 1s var(--ease-out) both}
+#gate .lx-h1 .lx-ln:nth-child(2)>span{animation-delay:.09s}
+#gate .lx-h1 .lx-ln:nth-child(3)>span{animation-delay:.18s}
+#gate .lx-eyebrow{animation:lx-fadeup .8s var(--ease-out) both}
+#gate .lx-pitch{animation:lx-fadeup .9s .32s var(--ease-out) both}
+#gate .lx-stats{animation:lx-fadeup .9s .44s var(--ease-out) both}
+#gate .lx-reticle{animation:lx-ringin 1.4s .1s var(--ease-out) both,lx-spin 150s linear infinite}
+#gate .lx-eyebrow i{animation:lx-ping 2.8s ease-out infinite}
+#gate.lx-still .lx-loop{animation-play-state:paused}
+#gate .lx-play .lx-w-opt.lx-ok{animation:lx-ok .55s .35s both}
+#gate .lx-play .lx-w-opt.lx-ok .lx-w-l{animation:lx-okl .4s .35s both}
+#gate .lx-play .lx-w-opt.lx-ok .lx-sk{animation:lx-oksk .4s .35s both}
+#gate .lx-play .lx-w-mark{animation:lx-pop .5s .6s var(--spring) both}
+#gate .lx-play .lx-w-exp{animation:lx-rise .55s .85s var(--ease-out) both}
+#gate .lx-play .lx-w-exp .lx-sk{animation:lx-draw .7s 1.05s var(--ease-out) both}
+#gate .lx-play .lx-w-exp .lx-w-row:nth-child(2) .lx-sk{animation-delay:1.25s}
+#gate .lx-play .lx-w-exp .lx-w-row:nth-child(3) .lx-sk{animation-delay:1.45s}
+#gate .lx-play .lx-ex-bp i{animation:lx-grow .6s var(--spring) both}
+#gate .lx-play .lx-ex-bp i:nth-child(2){animation-delay:.06s}
+#gate .lx-play .lx-ex-bp i:nth-child(3){animation-delay:.12s}
+#gate .lx-play .lx-ex-bp i:nth-child(4){animation-delay:.18s}
+#gate .lx-play .lx-ex-bp i:nth-child(5){animation-delay:.24s}
+#gate .lx-play .lx-ex-bp i:nth-child(6){animation-delay:.3s}
+#gate .lx-play .lx-ex-bp i:nth-child(7){animation-delay:.36s}
+#gate .lx-play .lx-ex-bp i:nth-child(8){animation-delay:.42s}
+#gate .lx-play .lx-ex-pin{animation:lx-pin 1.5s .7s var(--ease-out) both}
+#gate .lx-play .lx-ex-res b,#gate .lx-play .lx-ex-res .lx-band{animation:lx-pop .5s 2s var(--spring) both}
+#gate .lx-play .lx-chip{animation:lx-pop .45s .15s var(--spring) both}
+#gate .lx-play .lx-cur .lx-sk{animation:lx-draw .6s .3s var(--ease-out) both}
+#gate .lx-play .lx-cur:nth-child(2) .lx-chip{animation-delay:.4s}
+#gate .lx-play .lx-cur:nth-child(2) .lx-sk{animation-delay:.55s}
+#gate .lx-play .lx-cur:nth-child(3) .lx-sk{animation-delay:.85s}
+#gate .lx-play .lx-chip.lx-flag{animation:lx-pop .45s .7s var(--spring) both,lx-flag 1s 1.1s ease-out both}
+#gate .lx-play .lx-k-c{animation:lx-key .75s .35s both}
+#gate .lx-play .lx-k-n{animation:lx-key .75s 1.25s both}
+#gate .lx-play .lx-bar{animation:lx-draw .9s var(--ease-out) both}
+#gate .lx-play .lx-tp:nth-child(2) .lx-bar{animation-delay:.08s}
+#gate .lx-play .lx-tp:nth-child(3) .lx-bar{animation-delay:.16s}
+#gate .lx-play .lx-tp:nth-child(4) .lx-bar{animation-delay:.24s}
+#gate .lx-play .lx-tp:nth-child(5) .lx-bar{animation-delay:.32s}
+@keyframes lx-deal{from{opacity:0;rotate:x 20deg;translate:0 48px}}
+@keyframes lx-step{from{opacity:0;translate:26px 0}}
+#gate .lx-play .lx-plan{animation:lx-deal 1s var(--ease-out) both}
+#gate .lx-play .lx-plan:nth-child(2){animation-delay:.1s}
+#gate .lx-play .lx-plan:nth-child(3){animation-delay:.2s}
+#gate .lx-play .lx-perk{animation:lx-step .75s var(--ease-out) both}
+#gate .lx-play .lx-perk:nth-child(2){animation-delay:.09s}
+#gate .lx-play .lx-perk:nth-child(3){animation-delay:.18s}
+#gate .lx-play .lx-perk:nth-child(4){animation-delay:.27s}
+@keyframes lx-drop{from{opacity:0;scale:.3;translate:0 -22px}}
+#gate .lx-play .lx-hs-app .ag-tile{animation:lx-drop .7s .3s var(--spring) both,lx-ping 1.4s 1.05s ease-out both}
+#gate .lx-play .lx-hs-app em{animation:lx-fadeup .5s .8s var(--ease-out) both}
+#gate .lx-play .lx-dv-bar i{animation:lx-draw 1.2s .2s var(--ease-out) both}
+#gate .lx-play .lx-dv-link i{animation:lx-travel 1s .5s var(--ease-out) both}
+}
+@supports ((animation-timeline:view()) and (animation-range:entry)){
+@media (prefers-reduced-motion:no-preference){
+@keyframes lx-prog{to{scale:1 1}}
+@keyframes lx-beam{to{--lx-beam:380deg}}
+#gate .lx-navprog{animation:lx-prog linear both;animation-timeline:scroll(nearest block)}
+#gate .lx-beam{animation:lx-beam linear both;animation-timeline:view();animation-range:entry 10% exit 90%}
+}
+}
+
+/* ---------- sign-in card: glass over the 3D stage. Its tabs, messages, code box, plan buttons and the
+   directors form are driven by the app module, so the rules follow the live markup, not classes. ---------- */
+#gate .gatebox{position:relative;z-index:2;width:100%;max-width:none;margin:0;padding:0 0 22px;border:1px solid var(--line-strong);border-radius:14px;
+  background:rgba(15,20,32,.76);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+  transition:transform .6s var(--ease-out);scroll-margin-top:88px}
+#gate .gatebox::before,#gate .gatebox::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--accent);opacity:.85;pointer-events:none}
+#gate .gatebox::before{top:-8px;left:-8px;border-right:0;border-bottom:0;border-radius:3px 0 0 0}
+#gate .gatebox::after{bottom:-8px;right:-8px;border-left:0;border-top:0;border-radius:0 0 3px 0}
+#gate .lx-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(440px circle at var(--gx,50%) var(--gy,0%),rgba(128,152,255,.11),transparent 62%)}
+#gate .gtabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+#gate .gatebox .gtab{appearance:none;display:block;width:auto;min-height:52px;margin:0;padding:17px 6px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--dim);font:500 15px/1.1 var(--f-ui);cursor:pointer;transition:color .15s}
+#gate .gatebox .gtab:hover{color:var(--ink);background:none;border-color:transparent}
+#gate .gatebox .gtab.on{color:#fff;border-bottom-color:var(--accent);background:none}
+#gate .lx-tab-ink{display:none}
+/* the underline slides between the tabs where the browser can tell which one is on; elsewhere it simply sits under it */
+@supports selector(:has(*)){
+  #gate .gatebox .gtab.on{border-bottom-color:transparent}
+  #gate .lx-tab-ink{display:block;position:absolute;left:0;bottom:-1px;width:33.3333%;height:2px;background:var(--accent);transition:translate .42s var(--ease-out)}
+  #gate .gtabs:has(.gtab:nth-child(2).on) .lx-tab-ink{translate:100% 0}
+  #gate .gtabs:has(.gtab:nth-child(3).on) .lx-tab-ink{translate:200% 0}
+}
+#gate .gpanel{padding:24px 28px 0}
+#gate .gatebox h1{margin:0 0 6px;font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:#fff}
+#gate .gatebox .lede{margin:0 0 18px;color:var(--dim);font-size:14.5px;line-height:1.5}
+#gate .gatebox label{display:block;margin:0 0 6px;font-size:13px;color:var(--dim)}
+#gate .gatebox input:not([type=checkbox]),#gate .gatebox textarea{width:100%;min-height:0;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:9px;background:rgba(21,28,43,.92);box-shadow:none;color:var(--ink);font:inherit;font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s}
+#gate .gatebox input::placeholder,#gate .gatebox textarea::placeholder{color:var(--faint);opacity:1}
+#gate .gatebox input:not([type=checkbox]):focus,#gate .gatebox textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(128,152,255,.22)}
+#gate .gatebox button{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:0;padding:11px 18px;border:1px solid var(--line-strong);border-radius:9px;background:rgba(21,28,43,.92);box-shadow:none;color:var(--ink);font:600 15px/1.2 var(--f-ui);cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s}
+#gate .gatebox button:hover:not(:disabled){border-color:var(--accent);background:rgba(21,28,43,.92)}
+#gate .gatebox button:active:not(:disabled){transform:translateY(1px) scale(.992)}
+#gate .gatebox button.primary{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+#gate .gatebox button.primary:hover:not(:disabled){background:var(--accent-hi);border-color:var(--accent-hi)}
+#gate .gatebox button:disabled{opacity:.6;cursor:default}
+#gate .gatebox .msg{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--panel2);color:var(--dim);font-size:13.5px;line-height:1.45;animation:none}
+#gate .gatebox .msg.info{border-color:rgba(128,152,255,.35);background:rgba(128,152,255,.10);color:var(--ink)}
+#gate .gatebox .msg.good{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+#gate .gatebox .msg.err{border-color:var(--bad-line);background:var(--bad-bg);color:var(--bad)}
+#gate .otprow,#gate .gatebuy,#gate .promobox{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#gate .gsub{margin-bottom:8px;font-size:12.5px;color:var(--dim)}
+#gate .glinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin:8px 0 0;font-size:13.5px}
+#gate .glinks a{padding:8px 0}
+#gate .gatebox .priv{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;color:var(--faint)}
+#gate .gatebox .agree{display:flex;align-items:flex-start;gap:9px;margin:2px 0 0;padding:0;border:0;border-radius:0;background:none;font-size:12.5px;line-height:1.45;color:var(--dim);cursor:pointer}
+#gate .gatebox .agree input{flex:none;width:17px;height:17px;min-width:0;min-height:0;margin:1px 0 0;accent-color:var(--accent-solid)}
+#gate .gatebox .agree a{text-decoration:underline}
+#gate .miniplans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#gate .gatebox .miniplan{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:62px;padding:12px;font:inherit;text-align:left}
+#gate .miniplan b{font-size:14px;color:#fff}
+#gate .miniplan span{font-size:13px;color:var(--dim)}
+#gate .miniplan i{position:absolute;top:-9px;right:8px;padding:1px 6px;border:1px solid var(--accent);border-radius:4px;background:var(--panel);color:var(--accent);font-style:normal;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+#gate .gatebox .miniplan.best{border-color:var(--accent)}
+#gate #bundleBody{padding:0;border:0;animation:none}
+#gate .brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+#gate .brow label{grid-column:1/-1;margin:0}
+#gate .gatebox .brow input{width:100%;margin:0;text-align:left}
+#gate .gatebox .brow button{width:auto;margin:0;white-space:nowrap}
+/* the directors form is written into the card by the app module, with the app's own two-column rows */
+#gate #bundleForm .two{gap:0 12px}
+#gate #bundleForm .nav{margin-top:0}
+/* the two notices the app shows in place of the landing (another device took the account, or this one
+   is waiting for approval) are a bare card straight inside #gate */
+#gate > .gatebox{width:min(460px,calc(100% - 32px));margin:12vh auto 0;padding:28px 28px 24px}
+#gate > .gatebox button{margin-top:12px}
+
+/* registration badge: the seal itself comes from the app stylesheet (an official mark on its white tile) */
+#gate .crbadge{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;max-width:none;margin:12px 0 0;padding:14px 16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);color:var(--dim);font-size:12.5px;line-height:1.45}
+#gate .crbadge .seal{display:block;width:42px;height:42px;border-radius:6px;background-size:cover}
+#gate .crbadge .crtxt{color:var(--dim);font-size:12.5px;line-height:1.45}
+#gate .crbadge .crno{display:block;margin-top:4px;color:var(--faint);font-family:var(--f-num);font-size:11.5px}
+#gate .crbadge .verify{grid-column:1/-1;justify-self:end;font-size:12.5px;font-weight:600}
+
+@media (max-width:980px){
+  #gate .lx-page .gatebox{justify-self:center;max-width:520px}
+}
+@media (max-width:640px){
+  #gate .gatebox .gtab{font-size:13px;padding-inline:2px}
+  #gate .gpanel{padding:20px 18px 0}
+  #gate .miniplans{grid-template-columns:minmax(0,1fr)}
+  #gate > .gatebox{margin-top:8vh;padding:24px 20px 22px}
+}
+@media (hover:hover) and (pointer:fine){
+  #gate .gatebox:hover .lx-glare{opacity:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  #gate .gatebox{animation:lx-gatein 1.1s .2s var(--ease-out) both}
+  #gate .gatebox::before{animation:lx-lock-a .8s 1s var(--spring) both}
+  #gate .gatebox::after{animation:lx-lock-b .8s 1.08s var(--spring) both}
+  #gate .gpanel:not(.hide){animation:lx-panel .38s var(--ease-out) both}
+  #gate .gatebox .msg:not(.hide),#gate .otprow:not(.hide),#gate .promobox:not(.hide),#gate .gatebuy:not(.hide){animation:lx-rise .4s var(--ease-out) both}
+}
+</style><style id="appguide-css">
+/* "Use it like an app": the sheet with the Home Screen steps, the icon tile, and the one-time banner.
+   Shared by the landing page and the signed-in bank, so every rule is scoped by id and nothing here
+   relies on the page's own classes. Colours come from the page's tokens when it has them. */
+[data-ag-entry][hidden]{display:none !important}
+.ag-if-auto,.ag-can-install .ag-if-manual{display:none !important}
+.ag-can-install .ag-if-auto{display:inline !important}
+
+/* the app icon, exactly as it lands on a Home Screen */
+.ag-tile{position:relative;display:block;border:1px solid #33405A;border-radius:24%;
+  background:#0A0E16 radial-gradient(circle at 50% 40%,rgba(128,152,255,.30),rgba(128,152,255,0) 72%)}
+.ag-tile::after{content:"";position:absolute;inset:15%;background:#8098FF;
+  -webkit-mask:url(./logo.svg) center/contain no-repeat;mask:url(./logo.svg) center/contain no-repeat}
+
+/* ---------- the sheet ---------- */
+#cbqAppGuide{
+  --g-bg:var(--panel,#0F1420); --g-bg2:var(--panel2,#151C2B); --g-ground:var(--bg,#0A0E16);
+  --g-line:var(--line,#1F293B); --g-line2:var(--line-strong,#33405A);
+  --g-ink:var(--ink,#E9EDF5); --g-dim:var(--dim,#98A3B8); --g-faint:var(--faint,#7C8AA0);
+  --g-accent:var(--accent,#8098FF); --g-solid:var(--accent-solid,#4059E8); --g-ok:var(--ok,#3ECF8E);
+  --g-warn:var(--warn,#E9B23C); --g-warn-bg:var(--warn-bg,rgba(233,178,60,.12)); --g-warn-line:var(--warn-line,rgba(233,178,60,.42));
+  --g-ease:cubic-bezier(.16,1,.3,1); --g-spring:cubic-bezier(.34,1.42,.64,1);
+  position:fixed; inset:auto 0 0 0; box-sizing:border-box; width:100%; max-width:none; height:auto;
+  max-height:92vh; max-height:min(92dvh,820px); margin:0; padding:0; overflow:hidden;
+  border:0; border-top:1px solid var(--g-line2); border-radius:20px 20px 0 0;
+  background:var(--g-bg); color:var(--g-ink); box-shadow:0 -24px 80px rgba(0,0,0,.45);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; text-align:left;
+  opacity:0;
+  transition-property:opacity,transform,display,overlay; transition-duration:.34s;
+  transition-timing-function:var(--g-ease); transition-behavior:allow-discrete;
+}
+#cbqAppGuide.ag-dark{
+  --g-bg:#0F1420; --g-bg2:#151C2B; --g-ground:#0A0E16; --g-line:#1F293B; --g-line2:#33405A;
+  --g-ink:#E9EDF5; --g-dim:#98A3B8; --g-faint:#7C8AA0; --g-accent:#8098FF; --g-solid:#4059E8; --g-ok:#3ECF8E;
+  --g-warn:#E9B23C; --g-warn-bg:rgba(233,178,60,.12); --g-warn-line:rgba(233,178,60,.42); color-scheme:dark;
+}
+#cbqAppGuide:not([open]){display:none}
+#cbqAppGuide[open]{display:flex;flex-direction:column;opacity:1}
+@starting-style{ #cbqAppGuide[open]{opacity:0} }
+#cbqAppGuide *,#cbqAppGuide *::before,#cbqAppGuide *::after{box-sizing:border-box}
+#cbqAppGuide [hidden]{display:none !important}
+#cbqAppGuide :focus-visible{outline:2px solid var(--g-accent);outline-offset:2px}
+/* the page behind must not scroll while the sheet is open */
+#cbqAppGuide:modal{overscroll-behavior:contain}
+#cbqAppGuide::backdrop{overflow:hidden;overscroll-behavior:contain;background-color:rgba(3,5,10,0);
+  transition-property:background-color,display,overlay;transition-duration:.34s;transition-timing-function:ease-out;transition-behavior:allow-discrete}
+#cbqAppGuide[open]::backdrop{background-color:rgba(3,5,10,.68)}
+@starting-style{ #cbqAppGuide[open]::backdrop{background-color:rgba(3,5,10,0)} }
+/* without the top layer: the still preview on the design canvas, and browsers that have no showModal() */
+#cbqAppGuide.ag-flat{z-index:95}
+.ag-scrim{position:fixed;inset:0;z-index:94;background:rgba(3,5,10,.68)}
+.ag-scrim[hidden]{display:none}
+
+#cbqAppGuide .ag-head{position:relative;flex:none;padding:10px 20px 12px}
+#cbqAppGuide .ag-grab{display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--g-line2)}
+#cbqAppGuide .ag-title{margin:0 48px 6px 0;font-size:clamp(19px,5.4vw,22px);line-height:1.2;font-weight:700;letter-spacing:-.015em;color:var(--g-ink)}
+#cbqAppGuide .ag-sub{margin:0 0 14px;color:var(--g-dim);font-size:14.5px;line-height:1.5;text-wrap:pretty}
+#cbqAppGuide .ag-x{position:absolute;top:16px;right:10px;display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--g-dim);cursor:pointer;transition:color .15s,background-color .15s}
+#cbqAppGuide .ag-x:hover{color:var(--g-ink);background:var(--g-bg2)}
+#cbqAppGuide .ag-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#cbqAppGuide .ag-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border:1px solid var(--g-line);border-radius:13px;background:var(--g-ground)}
+#cbqAppGuide .ag-tab{position:relative;z-index:1;min-height:40px;margin:0;padding:8px 4px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--g-dim);font:600 13.5px/1.15 inherit;font-family:inherit;cursor:pointer;transition:color .15s}
+#cbqAppGuide .ag-tab:hover{color:var(--g-ink);background:none}
+#cbqAppGuide .ag-tab[aria-selected="true"]{color:var(--g-ink)}
+#cbqAppGuide .ag-ink{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 3);border:1px solid var(--g-line2);border-radius:9px;background:var(--g-bg2);translate:calc(var(--agi,0) * 100%) 0;transition:translate .4s var(--g-ease)}
+
+#cbqAppGuide .ag-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 20px 12px}
+#cbqAppGuide .ag-steps{list-style:none;margin:0;padding:0;counter-reset:agn;display:flex;flex-direction:column;gap:6px}
+#cbqAppGuide .ag-step{counter-increment:agn;display:grid;grid-template-columns:28px minmax(0,1fr) 138px;gap:12px;align-items:center;min-height:80px;padding:8px 8px 8px 12px;border:1px solid var(--g-line);border-radius:14px;background:var(--g-ground)}
+#cbqAppGuide .ag-step::before{content:counter(agn);display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--g-line2);border-radius:50%;color:var(--g-accent);font:600 13.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#cbqAppGuide .ag-t b{display:block;color:var(--g-ink);font-size:15px;font-weight:600;line-height:1.35}
+#cbqAppGuide .ag-t>span{display:block;margin-top:3px;color:var(--g-dim);font-size:12.5px;line-height:1.4}
+#cbqAppGuide .ag-k{display:inline-block;margin:0 1px;padding:0 7px;border:1px solid var(--g-line2);border-radius:7px;background:var(--g-bg2);color:var(--g-ink);font-size:13px;font-weight:600;line-height:1.55;white-space:nowrap}
+#cbqAppGuide .ag-note{margin:10px 2px 0;color:var(--g-dim);font-size:13px;line-height:1.45}
+#cbqAppGuide .ag-warn{margin:0 0 10px;padding:11px 13px;border:1px solid var(--g-warn-line);border-radius:12px;background:var(--g-warn-bg);color:var(--g-warn);font-size:13.5px;line-height:1.45}
+#cbqAppGuide .ag-quick{display:grid;gap:9px;margin:0 0 10px;padding:14px;border:1px solid var(--g-accent);border-radius:14px;background:rgba(128,152,255,.08)}
+#cbqAppGuide .ag-quick p{margin:0;color:var(--g-ink);font-size:14.5px;font-weight:600}
+#cbqAppGuide .ag-quick span{color:var(--g-dim);font-size:12.5px}
+#cbqAppGuide .ag-go,#cbqAppGuide .ag-done{display:block;width:100%;min-height:48px;margin:0;padding:11px 18px;border:1px solid var(--g-solid);border-radius:11px;background:var(--g-solid);box-shadow:none;color:#fff;font:600 15.5px/1.2 inherit;font-family:inherit;cursor:pointer;transition:filter .15s,transform .12s}
+#cbqAppGuide .ag-go:hover,#cbqAppGuide .ag-done:hover{background:var(--g-solid);border-color:var(--g-solid);filter:brightness(1.12)}
+#cbqAppGuide .ag-go:active,#cbqAppGuide .ag-done:active{transform:translateY(1px) scale(.992)}
+#cbqAppGuide .ag-then{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:8px 0 0;padding:12px 14px;border:1px dashed var(--g-line2);border-radius:14px}
+#cbqAppGuide .ag-then p{margin:0;color:var(--g-dim);font-size:13.5px;line-height:1.45}
+#cbqAppGuide .ag-then b{color:var(--g-ink);font-weight:600}
+#cbqAppGuide .ag-home{display:grid;grid-template-columns:repeat(2,21px);gap:5px}
+#cbqAppGuide .ag-home i{display:block;width:21px;height:21px;border:1px solid var(--g-line);border-radius:6px;background:var(--g-bg2)}
+#cbqAppGuide .ag-home .g-tile{border:1px solid #33405A;border-radius:6px;position:relative;
+  background:#0A0E16 radial-gradient(circle at 50% 40%,rgba(128,152,255,.30),rgba(128,152,255,0) 72%)}
+#cbqAppGuide .ag-home .g-tile::after{content:"";position:absolute;inset:14%;background:#8098FF;
+  -webkit-mask:url(./logo.svg) center/contain no-repeat;mask:url(./logo.svg) center/contain no-repeat}
+#cbqAppGuide .ag-paths{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#cbqAppGuide .ag-paths li{display:grid;gap:8px;padding:13px 14px;border:1px solid var(--g-line);border-radius:14px;background:var(--g-ground)}
+#cbqAppGuide .ag-paths b{color:var(--g-ink);font-size:15px;font-weight:600}
+#cbqAppGuide .ag-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#cbqAppGuide .ag-path i{font-style:normal;color:var(--g-faint)}
+#cbqAppGuide .ag-paths small{color:var(--g-dim);font-size:12.5px;line-height:1.4}
+#cbqAppGuide .ag-foot{flex:none;padding:10px 20px 12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--g-line)}
+
+/* small drawings of the control each step is about */
+#cbqAppGuide .ag-art{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;height:62px;padding:0 6px;border:1px solid var(--g-line);border-radius:11px;background:var(--g-bg);overflow:hidden;color:var(--g-dim);font-size:9px;line-height:1.15}
+#cbqAppGuide .ag-art em{min-width:0;overflow:hidden;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+#cbqAppGuide .g-pill{display:flex;align-items:center;gap:5px;min-width:0;height:22px;padding:0 8px;border:1px solid var(--g-line2);border-radius:11px;background:var(--g-bg2)}
+#cbqAppGuide .a-bar .g-pill{flex:1}
+#cbqAppGuide .a-bar .g-sk{width:70%}
+#cbqAppGuide .g-lock{flex:none;position:relative;width:7px;height:5px;margin-top:3px;border-radius:1.5px;background:var(--g-faint)}
+#cbqAppGuide .g-lock::before{content:"";position:absolute;left:1px;right:1px;top:-4px;height:5px;border:1.2px solid var(--g-faint);border-bottom:0;border-radius:3px 3px 0 0}
+#cbqAppGuide .g-dot{flex:none;display:flex;align-items:center;justify-content:center;gap:2px;width:24px;height:24px;border:1px solid var(--g-line2);border-radius:50%;background:var(--g-bg2)}
+#cbqAppGuide .g-dot i{display:block;width:3px;height:3px;border-radius:50%;background:var(--g-ink)}
+#cbqAppGuide .g-kebab{flex-direction:column}
+#cbqAppGuide .a-rows,#cbqAppGuide .a-add{flex-direction:column;align-items:stretch;gap:4px;padding:0 6px}
+#cbqAppGuide .g-row{display:flex;align-items:center;gap:4px;height:11px;padding:0 5px;border:1px solid transparent;border-radius:6px}
+#cbqAppGuide .g-sk{display:block;width:60%;height:4px;border-radius:2px;background:var(--g-line2)}
+#cbqAppGuide .a-rows .g-hot{height:20px;background:var(--g-bg2);color:var(--g-ink);font-weight:600}
+#cbqAppGuide .a-rows .g-two{height:27px}
+#cbqAppGuide .a-rows .g-two em{white-space:normal}
+#cbqAppGuide .g-plus{flex:none;position:relative;display:block;width:9px;height:9px;border:1.2px solid currentColor;border-radius:3px}
+#cbqAppGuide .g-plus::before,#cbqAppGuide .g-plus::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;translate:-50% -50%}
+#cbqAppGuide .g-plus::before{width:5px;height:1.2px}
+#cbqAppGuide .g-plus::after{width:1.2px;height:5px}
+#cbqAppGuide .a-add .g-row{height:20px;justify-content:space-between;border-color:var(--g-line2);background:var(--g-bg2);color:var(--g-ink)}
+#cbqAppGuide .g-toggle{flex:none;position:relative;display:block;width:22px;height:13px;border-radius:7px;background:var(--g-ok)}
+#cbqAppGuide .g-toggle::after{content:"";position:absolute;top:1.5px;right:1.5px;width:10px;height:10px;border-radius:50%;background:#fff}
+#cbqAppGuide .g-btn{align-self:flex-end;padding:5px 13px;border:1px solid var(--g-solid);border-radius:8px;background:var(--g-solid);color:#fff;font-size:10px;font-weight:700}
+#cbqAppGuide .g-hot{border-color:var(--g-accent);box-shadow:0 0 0 3px rgba(128,152,255,.24)}
+
+@media (max-width:370px){
+  #cbqAppGuide .ag-head{padding-inline:16px}
+  #cbqAppGuide .ag-body{padding-inline:16px}
+  #cbqAppGuide .ag-foot{padding-inline:16px}
+  #cbqAppGuide .ag-step{grid-template-columns:26px minmax(0,1fr) 124px;gap:9px}
+  #cbqAppGuide .ag-art{font-size:8.5px}
+  #cbqAppGuide .a-add .g-row{padding:0 4px}
+  #cbqAppGuide .g-toggle{width:19px}
+}
+@media (min-width:720px){
+  #cbqAppGuide{inset:0;width:min(640px,calc(100% - 48px));height:fit-content;max-height:min(88vh,820px);margin:auto;border:1px solid var(--g-line2);border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  #cbqAppGuide .ag-grab{display:none}
+  #cbqAppGuide .ag-head{padding:26px 28px 16px}
+  #cbqAppGuide .ag-x{top:14px;right:14px}
+  #cbqAppGuide .ag-body{padding:4px 28px 14px}
+  #cbqAppGuide .ag-foot{padding:14px 28px 18px}
+  #cbqAppGuide .ag-steps{gap:8px}
+  #cbqAppGuide .ag-step{grid-template-columns:30px minmax(0,1fr) 150px;gap:16px;padding:12px 12px 12px 14px}
+  #cbqAppGuide .ag-done{width:auto;min-width:140px;margin-left:auto}
+}
+
+/* ---------- the one-time banner inside the bank: one row; the whole of it opens the guide ---------- */
+#agBar{display:flex;align-items:center;gap:2px;margin:12px 0 0;padding:4px 4px 4px 6px;border:1px solid var(--line-strong,#33405A);border-radius:14px;background:var(--panel,#111726);color:var(--ink,#E9EDF5)}
+#agBar .ag-bar-go{flex:1;display:flex;align-items:center;gap:12px;min-width:0;min-height:56px;margin:0;padding:6px 6px;border:0;border-radius:10px;background:none;box-shadow:none;color:inherit;font:inherit;font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;text-align:left;cursor:pointer}
+#agBar .ag-bar-go:hover{background:none;border:0}
+#agBar .ag-tile{flex:none;width:38px;height:38px}
+#agBar .ag-bar-t{min-width:0}
+#agBar .ag-bar-t b{display:block;font-weight:600}
+#agBar .ag-bar-t>span{display:block;color:var(--dim,#98A3B8);font-size:12.5px}
+#agBar .ag-bar-t em{color:var(--accent,#8098FF);font-style:normal;font-weight:600}
+#agBar .ag-bar-go:hover em{text-decoration:underline;text-underline-offset:3px}
+#agBar .ag-bar-x{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--dim,#98A3B8);cursor:pointer}
+#agBar .ag-bar-x:hover{color:var(--ink,#E9EDF5);background:var(--panel2,#182032)}
+#agBar .ag-bar-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+/* ---------- motion: the sheet slides up, the steps arrive in order, the control to tap pings twice ---------- */
+@media (prefers-reduced-motion:no-preference){
+  #cbqAppGuide{transform:translateY(32px)}
+  #cbqAppGuide[open]{transform:none}
+  @starting-style{ #cbqAppGuide[open]{transform:translateY(32px)} }
+  @keyframes ag-rise{from{opacity:0;translate:0 10px}}
+  @keyframes ag-ping{0%{box-shadow:0 0 0 0 rgba(128,152,255,.65)}100%{box-shadow:0 0 0 10px rgba(128,152,255,0)}}
+  @keyframes ag-pop{from{opacity:0;scale:.3}}
+  #cbqAppGuide[open] .ag-panel .ag-step,#cbqAppGuide[open] .ag-panel .ag-paths li{animation:ag-rise .5s var(--g-ease) both}
+  #cbqAppGuide[open] .ag-panel .ag-step:nth-child(1),#cbqAppGuide[open] .ag-panel .ag-paths li:nth-child(1){animation-delay:.06s}
+  #cbqAppGuide[open] .ag-panel .ag-step:nth-child(2),#cbqAppGuide[open] .ag-panel .ag-paths li:nth-child(2){animation-delay:.12s}
+  #cbqAppGuide[open] .ag-panel .ag-step:nth-child(3),#cbqAppGuide[open] .ag-panel .ag-paths li:nth-child(3){animation-delay:.18s}
+  #cbqAppGuide[open] .ag-panel .ag-step:nth-child(4){animation-delay:.24s}
+  #cbqAppGuide[open] .ag-panel .ag-then{animation:ag-rise .5s .3s var(--g-ease) both}
+  #cbqAppGuide[open] .ag-panel .g-hot{animation:ag-ping 1.5s .8s ease-out 2}
+  #cbqAppGuide[open] .ag-panel .ag-then .g-tile{animation:ag-pop .6s .65s var(--g-spring) both}
+  #agBar{animation:ag-rise .5s var(--g-ease,cubic-bezier(.16,1,.3,1)) both}
+}
+@media (prefers-reduced-motion:reduce){
+  #cbqAppGuide,#cbqAppGuide::backdrop{transition-duration:.1s}
+  #cbqAppGuide .ag-ink{transition:none}
+}
+/* The turning 3D logo, top left. At rest it is the front view (inline, so it is there at first paint); the strip of
+   60 turning frames is fetched afterwards and only where motion is on. */
+.g-logo3d{display:block;flex:none;width:40px;height:40px;background:url(data:image/webp;base64,UklGRngRAABXRUJQVlA4WAoAAAAQAAAAXwAAXwAAQUxQSEoHAAARb6AgbQMWz0L3IiLkhXdN2gDf+/+LG0me3buMgd27GsZIXsaWfIyRvIyWsscUycfQGynHaClzTJYyx2QpPcvgZd61NMy/PwKV2K56P5rfz046uoj+TwD/Xw6a163Yvlb5O359Mf6Z12TX5W3/WZr8zm/fdR06n3DV8PO12/bLpfF3qulLxpN7btNfqf7vu++k2OZVv/ZNNbzhtvyLOn4dEAE/Mddw/214RP3FjFXIP6bhvivbqfRHSM/2EvCvOm1cUb7QN5HOq5Cl+BcdZVfztP4YS3taW8JH9C1XMtAhyzvVNFvGs4bmVcyc1lbgYpcVOwv3ruBRvZ9Vi/4q7Gv7UvnCPVbbXonC0aVuGZqJX/3Utz/zQ1DcgN//5rf/9wcTvcq1y8z9IED+nPEvRl8xvpkBPOXwEgeGBpA/Z/qB4sajpn8p6lY2Vzv3lwAeUw3/Uzo5314YPhX5AMCp/ZW62gQ6lZ9yXKcz0+CwRq/0004yYMdQW+WLjgC+6AcLm8COGurAvtvPuAFw4cYqcx+M5uHOape40G3ii2m3GkaH7q3QM9SAntv7rsPzb+FIW9z6CziycWoG5GWoLfuCuwBHrj1unX1Ds2fIdiqb9Fw/sA1QuL7s3I3o2PpJgEOdZNU4X2iLvHpFx83o0P6SvLIenYWsmMCO+tbF8ItqHcotyq2oU02XDBwTF1OKMfBr/26o9hb+3A8Biy3m/YiZjdTjbifmU4oJ8bkG+8TlFvNR4gk3UoUb0WMGTs2igWojyqstFj4Y7dtPLWwCnVIbT9iKmOkecc+NvHKSAR3HiY4hA77ky64f+nDiWDcSX7A18GUfBJibRQNHAAt/3+G7HCUOtJm48Hue8/XVOCpsRUf2gX1DV4cL16KuIYt2HBZam9sCHnc9OnYLODU8quMnHWVA7oT43Idm+uaZDwOHbkWFG8BCK+13K38JoBpHjxlqhYbKETCwH81sQ1f15ottntJfBMoR8K/6Vg6nM9UadBxGpQ048HnHGXBLvQmLEXxFvR+yzsKbtoByAuRag8e9cAT0KtU3RY+ohgZwat8NYB6AjgE4UW1CYfh05bQ2H+YLw7d0DzqVE7eAmTXoOQHOtHKU9Zw06JU+NBsdOmnwy5UNnjboNlDYgIEjoNC/1H9+1jZw6Gg+KlwDbvnj/64/rH3gzBbsO0xMmakjgLyymlQTgLxUx5SJE9tw4B5w5pidSh+OuFDdjjhRW8wST7gGh+6Sc+IIPjS3nTiLthIHhjfAuTcS63Dk+A+rtcedAkfWE0W0nejZJtrsffsHz6JC9cahNqNaYh5NErgGeena46q7UEUPH+lexuOpgS/pC7ZT6/AlXftCZI151HhcDd+u/LO7gXN/Tf/AIfC2v/Wf/v5FdXMnChmHjj70Xo5d/n4+4rhjyEt/lL+sXPoKvv7DT/sW2HcEnDipUn5aH6Sa8KT+g0tf8JXAqWswcJIY9/7u778R6TijHNEpTX7m0//4utNEYRt2DMCxNqDrpFJbRPyuGi6sAWXiwhZ0NYPH9a3AwrgFixHsGI+BQ90EZjYg1wYcaWjAhf7f3N3UmeOF7kE+13WgtAaUtmGgTn7g9/XD2UBrUV7Z7Fxou/Os2oSOAWDuBnRMfxg4d53FkEP7kF+YzmDHSXTuFjBPjDPg0G3mQ05tAd0yMQIOHEan9oETrbQNkFcjZkNmE+JbauUN4HH70eOOgX19XzUkeR6iajvBPLyrsg2cuRUdGDJgYXAj9YS12bDjZuoJZ04AZq5HPW0Ct9T3vP2lNnBkfTbs2QJ2/re2rz4E5JXNiMpNgJnxNrAfDawDx8aTDBholriwH/Wq6AYwSNWAkyi0AB53TPLESUQRbSZqUR04jnaJC/upI21E55O/rUIDOIh2bAEHhj+bJfLSzVRXNxNTFjcAHg8sRl03AM5GnCf2tZli4V5UWKu2omJEOaLajb4wzct+9KRTlp5qDTj1AbeBTtXPqymzUItCzxvRwt1lB7oJfME9J8CX3exp/dS3Amfhi24CO7qxLK8cAQPVN/N7Wj/U9QPDffSqUNoEntLaMgptAqXpIYXu5gv9n0qdAnnpHiseaB94ckm7V6mNW6bfChzpxip5aahDp0z8Es+o7nKRCHVgbqitwpP648Ct6OarvqaLsb7/VV+P3gIcaJ+VexoawIUaKh0WW3MN31FHAHNtrUahu0C3NNkutg5MThvAozrkkgO1BeyU0QcotngmCi2gU+r6ZSh0nAHdb1TT9xHlH6v8v3sAntYxl+6pHyDOM6DYBfI7iB9R1y7HU+r9UXIxZXmv1D2usFNqaC2rXNada2hcBQfqtJnqGJZ0Z+pbuNqn1XBfgnKc6s3VIVecz1R/PouK7cTvV+q0flV0F6qT92RQbAG/+oJqaHH1vdI4/ONvXOz9xn+WxuE+bmdvHq0+vZfb2/n6Zf65zm3/lRdXmb6Ha/mrn6yi8L/vzri2rzrfe03GtT59Bde8U7tutxFWUDggCAoAAPAkAJ0BKmAAYAA+iTSVSCUioiE5uVtooBEJbAC38g1+3cw9WzxnmRWB3Geg6L73HZEvUH+ivYA5wHmA833/b/tV7ov8L6gH7TdYb6AHl3+x3/eP/N1AH//2Bb+u/QBwR+ZgHfq7SXbK0zhV8oAeMnn31Culk4F05gDAVdhFXUpeyz2HlMRd6wcwiXht0xRhES4lNxoH3xl7doRdENm2VlbEfoNIZvdJk3Y1ml+6bZdDi8/Ty+zpBVzCZTmObAEjhoz/N6+AGPueweg2oAS4cfmpWHUE2gyTfy5YFQDi+T8pJIP44KPT8KRxoDWrvKE8KUSzOcXkCIXJTRjpgQEZVcZQa75Uej8pNvv/3lp/fNayKoHKJCjS2tD82jJjvcJc9vRJKtESp42v99nrTygH5GgA/v206DuuYJ5fV72RnYCQhUXtaqiW7Bm5HFLJKwLfZMJM2q0+TD8H+bA4qF4BjfIskT1y8NYKAJf8EXCs/vKJFnZl6R/CDGOzq65KOvGtMhLPA7MBNdRY1s/sW30aNxuMxg4TevpNpMFEYOg9MARy9gL4EOxX04TiReX3scY5xejYz7SJYBaiMjdQz8hwUyNbEOdet3phl7a8ODK7j7hSRsOk39RLk6Q68iZhWb4GQXSekabhyFWfZFVDzj/puOkwx0bv+tY6JSSkyMzMOvx2nne2Z0kGmf7+EkvqVrtgshFz5WS9kSsLn0bZPlOx5k513jUgthZiC3Mixf/VwnrBKBOHgSZeZlWZz6hx8e7N/u4Jkt3pw/mKx+j+I0N4Nai12TChWS6ARryIEe8Wzi7ZBzLgC8HsuKbsys4jJV9h0S/ux9HagR4+LXF/xtkrykiMhPjBzFLH2X1ennVtSgHa18LLr1ATAwG10YIoA4DYMdXjS7YNMLEvHXgh1w5qXj3cJ+EepCQhAn7UInvo1eodU1ElUTi+NxCDgaHgXoGzeh3TvIPN+j8C3ZSteQdFKC2SYFfykG9bAGIf6x7egEF7WveRT7DMLzWiZCXnOyqNWlu17jonMFJ7BqaaGHFyNg4aDe5330WTmFG6veNvkCACZ6+vGoFc9Wy+3wzhnJKgYbNT7fdxk9Gt32HAnhJVmvT/kkpgCrzXKjtfGPvCkhZ5zQF0RK7uHGKjJ+iNjMPJpTMjvDCNcIzammDpRZ+ch3bbI37alrPuzmtoJM8DFOkUcDR14/y/Gj+Oqd6Q+idpLdJ8tpUB14KS6Kdo4pRfS+4p2XuqX2PyqZm12Qxfxo7U9682o1XORknsJ7stONfm/C/l8TvQzIhAfR2eC4Ja/+k1ntN3reYkS2osvzg7y3UWzXMpIC3CcD3dhH5yz1JM9M26Ez7XMuGanRw9bxPTHjQXw1d81S1nTHjH9ykig1CBZ+MPEO9UxL2O0z8Wdh/JWi4pbGSuLsQtjZ2OEvjueWk0128VNV0XRj3KyxDA9xedlI/JKSRo3CoVtO/gCPwnkkLIPqY/rfi85MXanWY0jx+2d63lr1wF546nYPiGzGCGseBgLVwCe4bZlWLWp34Qm5EmF4qKOZakI17XRBBq3Ef2GFehXjZbzhIhk5kMQPIEQ6kgg25MaNnaYCMnNsuwHElPHc3vEuPyqoJwiK7Qeqt5hLluv/P1xHw20vVtLt0q+t84+1I7D6WE/LS2Rf+k8sO2vOwyxDdUQcBOlWIt+0d8eOe/O9XSSCAwqaQ5XO9pKeK7uWY7dhptRT1ZbHMhxMH+p6CwtXs7d24g0viitEdXhl4pGZlQl+xLvZ4/TAuoQXyyVBbQe9Hnp0tHM5Jfl4gxZk3oIVQNl4LXnig3nGEAK8SPjPO2TkEqqGWAC5hjug0vOL+ybj0ZCpczEYg0KRcZu+edOWRMyzzb4xDKuk+pE8FVdv7VLJD9yYY6zqviJTnHVJFsW8YoB8RtonL0/FvIQnfL5ytco79FvZ9mbxXhtOjic+r8hvKZ3guCKe1YIfvVDFm3u2mJfBrbd8ddvX90AfFZNyN1NrjxyfqNbW1KmmPcNv6nImXfpmGk40jiqO3sCJ3kIPlXnvyJyOXDKCP6OelPlnZlRVx3bwt7JUO6IoVxlKUkQW5HJAEKawD4iWd2eWAGjgHNLJxxLx9hsQNrSb92TMeV9zt5NhngkIu16pY+16VlSphKR9JoreX6LWEfpfyvVTdTsgDDD5eKRVU5cbPEFdZFGmIYBx31u2iyf3pN8+N/M33QR+fGho91iiEuKVZzW6FKFe5Y1BTF6uS5CV2RiK0EuS1GLg1Pk1pW/0EPiGK0eYz+hg0LU/J1KoiPp/ggf/B8/XIJOattPz8ajw6xZVpfGhzmk5Hx5dc7sSrmkT4dbV7xFIjzowNYWIjP8edJxYhxWWfPz81q38PC6oXkn/oqrREwI5PUgp/sH78ONkKl0GOIUIcV2K3SvIwT+/iGYEENXPlJXAtXMubLoPS+14sljOv3KPHYLwEdSLq51af3yT0UQOwyQQzUmMV8pvWhr+YNhjm8rmian/62mhCCDlrEheyADQwxcDOIzUgQmyZuIRukyjJhRwmJ3MkE+p+fT+hhc2wHcn7hP1Nkl6VBLxvljHSDB+NY6RwZT0HrOGMxvor04E49cipbKkhbnYQ45cc2lzXHWoUhx6Yg0RAV9To9YXoA6rcRBl9mB7Djs5YdeVw8M14W92sxLfAbGWpvkPolwEOEqVafuqhWqj++/XauRzVAfJ2PEK5a5AzydFXcYJi5T+4sndffLNhmyQUddyv+DdjyPjRP5AUSefc88uqclbPylppApVyCvQmrfnMKNhjPgdPI7QLfHLfaHnn0g+YWjvhri3sGXaRS+qhOd/kIXu9BlQdn6sI7WQ9v3x670h+u7scoyR0XTgH4ZrIOlHqY2Kv3d+JCCDK0UWc6yjAu0+ANjYNWyKAIHF1Pvm5nK/3tm+P5a6furIQDnS9FgQebG0+Sqr/13DEdjNIPWFUdZDtvkZoTv38O8vX+HCY+d6kj9q7LJnx/Kqy61RLhRdbwXaWeoVcrimSG5lYcAJFhMLcwvlHT//TFhBZ0IRrt7j9+nz7Kx3rBCShHqRj0bPlbj/6SHuLWMTV+2km0dl91RMLBx0Y70X/0E0J2g3u4o72+v/zDxDDP6SBbQejEJC0+eQhqHoCZWEyXO5Xtb8LcvsFVotxC80HVo3yJoLX62+QXAob1BgAbIw8DH0u+gWuA+QDUXGc04lC4hNCXymCoxelPxaTputlpoJAvSXrlamN/lPlg3csJ+L5nPjhzVDRCqMBtXIdXAJOMqwWqCxNYjncV2V5FXWM8E0YejUnCJBR5JXVx3fp/pUTaZ+MeQJkHNbHFIkeXpfDOGcEgD7hsKdW6bkm++EelIuepCFU85XAWsq/BSEruHG3/obnfNMlp1eZkSVGfIpO+QPtYtW/qf/cG7jD/85VHUcVCAHAAAA==) 0 0/100% 100% no-repeat}
+.g-logo3d.g-sm{width:34px;height:34px}
+.g-logo3d.is-spin{background-size:6000% 100%;animation:g-logo-turn 4s steps(60,jump-none) infinite}
+.g-logo3d.is-spin.is-once{animation-iteration-count:1}
+@keyframes g-logo-turn{from{background-position:0 0}to{background-position:100% 0}}
+/* the banner belongs to the Practice screen: never over an exam paper, a table or a reading page */
+#app:has(#viewPractice.hide) #agBar{display:none}
 </style></head><body>
 
 <!-- ============ LANDING + SIGN IN ============ -->
 <div id="gate" class="gate">
- <div class="land">
+<div class="lx-page">
+<a class="lx-skip" href="#signin" data-gtab-go="signin">Skip to sign in</a>
+<div class="lx-bgfield" aria-hidden="true"></div>
 
-  <header class="lnav">
-    <a class="lbrand" href="#top">
-      <span class="brandmark" role="img" aria-label="CerebroPilot"></span>
+<header class="lx-nav">
+  <div class="lx-wrap lx-nav-in">
+    <a class="lx-brand" href="#top" aria-label="CerebrobanQ home">
+      <span class="g-logo3d" data-logo3d data-spin="./logo-spin.webp" aria-hidden="true"></span>
       <b>CerebrobanQ</b>
-      <span class="lby">by CerebroPilot</span>
+      <span class="lx-by">by CerebroPilot</span>
     </a>
-    <nav class="lnavlinks" aria-label="Sections">
+    <nav class="lx-navlinks" aria-label="Sections">
       <a href="#inside">Inside</a>
       <a href="#plans">Plans</a>
       <a href="#directors">Directors</a>
-      <a class="lnavbtn" href="#signin" data-gtab-go="signin">Sign in</a>
     </nav>
-  </header>
+    <a class="lx-navbtn" href="#signin" data-gtab-go="signin">Sign in</a>
+  </div>
+  <div class="lx-navprog" aria-hidden="true"></div>
+</header>
 
-  <section class="hero" id="top">
-    <div class="heroleft">
-      <div class="herologo" aria-hidden="true"><span class="brandmark big"></span></div>
-      <p class="eyebrow"><i></i>Neurology board &middot; MCQ + OSCE</p>
-      <h1 class="heroh1">Board revision that shows its&nbsp;work.</h1>
-      <p class="pitch"><span data-qcount-inline>2,807</span> questions written to the neurology board
-        blueprint. Every answer explained, every explanation sourced &mdash; and a director&rsquo;s
-        mock bank your residents have never seen.</p>
-      <div class="statrow" aria-label="What is inside">
-        <div class="statchip"><b id="qcount">2,807</b><span>Questions</span></div>
-        <div class="statchip"><b>3</b><span>Board tracks</span></div>
-        <div class="statchip"><b>OSCE</b><span>Case practice</span></div>
-        <div class="statchip"><b class="acc">400+</b><span>Director-only MCQs</span></div>
-      </div>
+<main>
+<section class="lx-hero" id="top">
+  <div class="lx-stagewrap" data-lx-stagewrap><canvas class="lx-stage" data-lx-stage aria-hidden="true"></canvas></div>
+  <div class="lx-wrap lx-hero-grid">
+
+    <div class="lx-hero-copy">
+      <p class="lx-eyebrow"><i class="lx-loop" aria-hidden="true"></i>Neurology board · MCQ + OSCE</p>
+      <h1 class="lx-h1"><span class="lx-ln"><span>Board revision</span></span> <span class="lx-ln"><span>that shows</span></span> <span class="lx-ln"><span>its work.</span></span></h1>
+      <p class="lx-pitch"><span data-qcount-inline>2,807</span> questions written to the neurology board blueprint. Every answer explained, every explanation sourced — and a director’s mock bank your residents have never seen.</p>
+      <ul class="lx-stats" aria-label="What is inside" data-lx-stats>
+        <li><b id="qcount">2,807</b><span>Questions</span></li>
+        <li><b>3</b><span>Board tracks</span></li>
+        <li><b>OSCE</b><span>Case practice</span></li>
+        <li><b class="lx-acc">400+</b><span>Director-only MCQs</span></li>
+      </ul>
     </div>
 
-    <div class="gatebox" id="signin">
-      <div class="gtabs" role="tablist" aria-label="Sign in options">
-        <button class="gtab on" type="button" role="tab" aria-selected="true" data-gtab="signin">Sign in</button>
-        <button class="gtab" type="button" role="tab" aria-selected="false" data-gtab="create">Create account</button>
-        <button class="gtab" type="button" role="tab" aria-selected="false" data-gtab="directors">Directors</button>
+    <div class="lx-hero-side">
+      <div class="lx-orb" data-lx-anchor>
+        <svg class="lx-reticle lx-loop" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <circle cx="100" cy="100" r="96" stroke="currentColor" stroke-opacity=".38" stroke-width=".6"></circle>
+          <circle class="lx-dash" cx="100" cy="100" r="89" stroke="currentColor" stroke-opacity=".3" stroke-width=".5" stroke-dasharray=".6 5.4"></circle>
+          <path d="M100 0v9M100 191v9M0 100h9M191 100h9" stroke="currentColor" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"></path>
+        </svg>
+        <span class="lx-emblem" role="img" aria-label="CerebrobanQ brain mark"></span>
       </div>
+      <button class="lx-motion" type="button" data-lx-motion aria-label="Pause motion">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="lx-i-pause" d="M4.5 3v10M11.5 3v10"></path><path class="lx-i-play" d="M5 3l8 5-8 5z"></path></svg>
+        <span data-lx-motion-label>Pause motion</span>
+      </button>
 
-      <!-- ---- Sign in ---- -->
-      <div class="gpanel" data-gpanel="signin">
-        <h1>Welcome back</h1>
-        <p class="lede">No password. We email you a 6-digit code that signs you in.</p>
-        <label for="email">Email address</label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="200">
-        <button id="send" class="primary">Email me a code</button>
-        <div id="gatemsg" class="msg info hide" role="status" aria-live="polite"></div>
-        <div id="otpRow" class="hide otprow">
-          <label for="otpCode">Enter the 6-digit code from your email</label>
-          <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
-          <button id="otpVerify" class="primary">Verify &amp; sign in</button>
-          <div id="otpMsg" class="msg info hide" role="status" aria-live="polite"></div>
+      <div class="gatebox" id="signin" data-lx-tilt>
+        <span class="lx-glare" aria-hidden="true"></span>
+        <div class="gtabs" role="tablist" aria-label="Sign in options">
+          <button class="gtab on" type="button" role="tab" aria-selected="true" id="gtab-signin" aria-controls="gpanel-signin" data-gtab="signin">Sign in</button>
+          <button class="gtab" type="button" role="tab" aria-selected="false" id="gtab-create" aria-controls="gpanel-create" data-gtab="create">Create account</button>
+          <button class="gtab" type="button" role="tab" aria-selected="false" id="gtab-directors" aria-controls="gpanel-directors" data-gtab="directors">Directors</button>
+          <span class="lx-tab-ink" aria-hidden="true"></span>
         </div>
-        <div id="gateBuy" class="hide gatebuy">
-          <div class="gsub">Not a member yet?</div>
-          <button id="gatePay" type="button">See plans and subscribe</button>
-        </div>
-        <div class="glinks">
-          <a href="#" id="gatePromoToggle">Have a trial code?</a>
-          <a href="#" data-gtab-go="create">New here? Create an account</a>
-        </div>
-        <div id="gatePromoBox" class="hide promobox">
-          <label for="gatePromoCode">Trial code</label>
-          <input id="gatePromoCode" maxlength="24" placeholder="e.g. TRIAL7"
-            style="text-transform:uppercase;letter-spacing:.06em">
-          <label class="agree" for="gatePromoAgree" style="margin-top:8px">
-            <input type="checkbox" id="gatePromoAgree">
-            <span>I have read and agree to the
-              <a href="#" data-policy="refund">Refund and Cancellation Policy</a> and the
-              <a href="#" data-policy="terms">Terms and Conditions</a>.</span>
-          </label>
-          <button id="gatePromoSend" style="width:100%;margin-top:10px">Redeem code and email me a code</button>
-          <div id="gatePromoMsg" class="msg info hide" role="status" aria-live="polite" style="margin-top:8px"></div>
-        </div>
-        <div class="priv">Only registered addresses receive a code. Just paid? Use the address you paid with.</div>
-      </div>
 
-      <!-- ---- Create account ---- -->
-      <div class="gpanel hide" data-gpanel="create">
-        <h1>Create an account</h1>
-        <p class="lede">Choose a plan and pay; you are signed in straight after payment, using the
-          same address. Every plan is the same bank.</p>
-        <div class="miniplans" id="miniPlans">
-          <button type="button" class="miniplan" data-choose-plan="m3"><b>3 months</b><span>300 SAR</span></button>
-          <button type="button" class="miniplan" data-choose-plan="m6"><b>6 months</b><span>550 SAR</span></button>
-          <button type="button" class="miniplan best" data-choose-plan="m12"><b>1 year</b><span>900 SAR</span><i>Best value</i></button>
-        </div>
-        <button id="createOpen" type="button" class="primary" style="margin-top:12px">Choose a plan and subscribe</button>
-        <div class="priv">Paid through Tap &mdash; Visa, Mastercard, mada and Apple Pay. Card details are
-          never entered on or stored by this site. Already a member?
-          <a href="#" data-gtab-go="signin">Sign in instead</a>.</div>
-      </div>
-
-      <!-- ---- Directors ---- -->
-      <div class="gpanel hide" data-gpanel="directors">
-        <h1>Programme directors</h1>
-        <p class="lede">Buy seats for your residents as one group, billed yearly. You get a mock bank
-          they have never seen, a weekly report on each of them, and a consultant of your choice
-          to keep watch.</p>
-        <div id="bundleBody">
-          <div class="brow">
-            <label for="bundleN">Residents</label>
-            <input id="bundleN" type="number" min="1" max="500" value="10">
-            <button id="bundleOpen" class="primary" type="button">Request a quote</button>
+        <!-- ---- Sign in ---- -->
+        <div class="gpanel" role="tabpanel" id="gpanel-signin" aria-labelledby="gtab-signin" data-gpanel="signin">
+          <h1>Welcome back</h1>
+          <p class="lede">No password. We email you a 6-digit code that signs you in.</p>
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="200">
+          <button id="send" class="primary">Email me a code</button>
+          <div id="gatemsg" class="msg info hide" role="status" aria-live="polite"></div>
+          <div id="otpRow" class="hide otprow">
+            <label for="otpCode">Enter the 6-digit code from your email</label>
+            <input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+            <button id="otpVerify" class="primary">Verify &amp; sign in</button>
+            <div id="otpMsg" class="msg info hide" role="status" aria-live="polite"></div>
           </div>
-          <div id="bundleForm" class="hide"></div>
+          <div id="gateBuy" class="hide gatebuy">
+            <div class="gsub">Not a member yet?</div>
+            <button id="gatePay" type="button">See plans and subscribe</button>
+          </div>
+          <div class="glinks">
+            <a href="#" id="gatePromoToggle">Have a trial code?</a>
+            <a href="#" data-gtab-go="create">New here? Create an account</a>
+          </div>
+          <div id="gatePromoBox" class="hide promobox">
+            <label for="gatePromoCode">Trial code</label>
+            <input id="gatePromoCode" maxlength="24" placeholder="e.g. TRIAL7"
+              style="text-transform:uppercase;letter-spacing:.06em">
+            <label class="agree" for="gatePromoAgree" style="margin-top:8px">
+              <input type="checkbox" id="gatePromoAgree">
+              <span>I have read and agree to the
+                <a href="#" data-policy="refund">Refund and Cancellation Policy</a> and the
+                <a href="#" data-policy="terms">Terms and Conditions</a>.</span>
+            </label>
+            <button id="gatePromoSend" style="width:100%;margin-top:10px">Redeem code and email me a code</button>
+            <div id="gatePromoMsg" class="msg info hide" role="status" aria-live="polite" style="margin-top:8px"></div>
+          </div>
+          <div class="priv">Only registered addresses receive a code. Just paid? Use the address you paid with.</div>
         </div>
-        <div class="priv">We usually reply within a day. Prefer email? <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ---- 01 What's inside ---- -->
-  <section class="landsec" id="inside">
-    <div class="sechead">
-      <div>
-        <p class="secnum">01 &mdash; What&rsquo;s inside</p>
-        <h2 class="sech2">Built for long sessions,<br>not for clicking.</h2>
+        <!-- ---- Create account ---- -->
+        <div class="gpanel hide" role="tabpanel" id="gpanel-create" aria-labelledby="gtab-create" data-gpanel="create">
+          <h1>Create an account</h1>
+          <p class="lede">Choose a plan and pay; you are signed in straight after payment, using the
+            same address. Every plan is the same bank.</p>
+          <div class="miniplans" id="miniPlans">
+            <button type="button" class="miniplan" data-choose-plan="m3"><b>3 months</b><span>300 SAR</span></button>
+            <button type="button" class="miniplan" data-choose-plan="m6"><b>6 months</b><span>550 SAR</span></button>
+            <button type="button" class="miniplan best" data-choose-plan="m12"><b>1 year</b><span>900 SAR</span><i>Best value</i></button>
+          </div>
+          <button id="createOpen" type="button" class="primary" style="margin-top:12px">Choose a plan and subscribe</button>
+          <div class="priv">Paid through Tap &mdash; Visa, Mastercard, mada and Apple Pay. Card details are
+            never entered on or stored by this site. Already a member?
+            <a href="#" data-gtab-go="signin">Sign in instead</a>.</div>
+        </div>
+
+        <!-- ---- Directors ---- -->
+        <div class="gpanel hide" role="tabpanel" id="gpanel-directors" aria-labelledby="gtab-directors" data-gpanel="directors">
+          <h1>Programme directors</h1>
+          <p class="lede">Buy seats for your residents as one group, billed yearly. You get a mock bank
+            they have never seen, a weekly report on each of them, and a consultant of your choice
+            to keep watch.</p>
+          <div id="bundleBody">
+            <div class="brow">
+              <label for="bundleN">Residents</label>
+              <input id="bundleN" type="number" min="1" max="500" value="10">
+              <button id="bundleOpen" class="primary" type="button">Request a quote</button>
+            </div>
+            <div id="bundleForm" class="hide"></div>
+          </div>
+          <div class="priv">We usually reply within a day. Prefer email? <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a></div>
+        </div>
       </div>
-      <p class="secaside">Every exam track, plus OSCE case practice. One account,
-        phone or laptop, nothing to install.</p>
+      <button type="button" class="lx-applink" data-ag-open data-ag-entry="touch" hidden><i class="ag-tile" aria-hidden="true"></i><span><b data-ag-label>Add to Home Screen</b> for one-tap access</span></button>
     </div>
-    <ul class="feats">
-      <li><i>01</i><b>Every answer, worked</b><span>Why the right option is right, why the other three
-        are not, and the reference it rests on.</span></li>
-      <li><i>02</i><b>Exam mode</b><span>Timed papers built to the blueprint, marked against the real
-        pass bands, with a topic breakdown at the end.</span></li>
-      <li><i>03</i><b>Kept current</b><span>Questions are reviewed, corrected and expanded. Anything
-        doubtful is flagged, not quietly left wrong.</span></li>
-      <li><i>04</i><b>Keyboard first</b><span>A&ndash;D or 1&ndash;4 to answer, N and P to move. Built for
-        long revision sessions.</span></li>
-      <li><i>05</i><b>Find your weak topics</b><span>Your score by topic and track, so you revise
-        what actually needs it.</span></li>
-      <li><i>06</i><b>Ward or home</b><span>Phone between cases, laptop in the evening. One account,
-        nothing to install.</span></li>
+
+  </div>
+</section>
+
+<section class="lx-sec" id="inside">
+  <div class="lx-wrap">
+    <div class="lx-sechead">
+      <div>
+        <p class="lx-secnum">01 — What’s inside</p>
+        <h2 class="lx-h2">Built for long sessions,<br>not for clicking.</h2>
+      </div>
+      <p class="lx-aside">Every exam track, plus OSCE case practice. One account, phone or laptop, nothing to install.</p>
+    </div>
+
+    <ul class="lx-bento">
+      <li class="lx-cell lx-c-worked" data-lx-demo>
+        <div class="lx-cell-txt"><i>01</i><b>Every answer, worked</b><span>Why the right option is right, why the other three are not, and the reference it rests on.</span></div>
+        <div class="lx-demo lx-worked" aria-hidden="true">
+          <div class="lx-w-stem"><span class="lx-sk"></span><span class="lx-sk"></span><span class="lx-sk lx-s60"></span></div>
+          <div class="lx-w-opt"><span class="lx-w-l">A</span><span class="lx-sk lx-s70"></span></div>
+          <div class="lx-w-opt"><span class="lx-w-l">B</span><span class="lx-sk lx-s50"></span></div>
+          <div class="lx-w-opt lx-ok"><span class="lx-w-l">C</span><span class="lx-sk lx-s60"></span><span class="lx-w-mark">Correct</span></div>
+          <div class="lx-w-opt"><span class="lx-w-l">D</span><span class="lx-sk lx-s40"></span></div>
+          <div class="lx-w-exp">
+            <div class="lx-w-row"><span class="lx-w-k">Why C is right</span><span class="lx-sk"></span><span class="lx-sk lx-s70"></span></div>
+            <div class="lx-w-row"><span class="lx-w-k">Why A, B and D are not</span><span class="lx-sk lx-s80"></span></div>
+            <div class="lx-w-row lx-ref"><span class="lx-w-k">Reference</span><span class="lx-sk lx-s50"></span></div>
+          </div>
+        </div>
+      </li>
+
+      <li class="lx-cell lx-c-exam" data-lx-demo>
+        <div class="lx-cell-txt"><i>02</i><b>Exam mode</b><span>Timed papers built to the blueprint, marked against the real pass bands, with a topic breakdown at the end.</span></div>
+        <div class="lx-demo lx-exam" aria-hidden="true">
+          <div class="lx-ex-top"><span>Part 1 written</span><span class="lx-num">150 questions</span></div>
+          <div class="lx-ex-bp"><i class="lx-w16"></i><i class="lx-w16"></i><i class="lx-w16"></i><i class="lx-w11"></i><i class="lx-w11"></i><i class="lx-w11"></i><i class="lx-w11"></i><i class="lx-w8"></i></div>
+          <div class="lx-ex-cap">Weighted across the 8 blueprint domains</div>
+          <div class="lx-ex-band"><span class="lx-bf"></span><span class="lx-bbf"></span><span class="lx-bbp"></span><span class="lx-bp"></span><i class="lx-ex-pin"></i></div>
+          <div class="lx-ex-ticks"><span class="lx-t50">50</span><span class="lx-t60">60</span><span class="lx-t70">70</span></div>
+          <div class="lx-ex-res"><b>72%</b><span class="lx-band">Clear pass</span><small>Sample result</small></div>
+        </div>
+      </li>
+
+      <li class="lx-cell lx-c-current" data-lx-demo>
+        <div class="lx-cell-txt"><i>03</i><b>Kept current</b><span>Questions are reviewed, corrected and expanded. Anything doubtful is flagged, not quietly left wrong.</span></div>
+        <div class="lx-demo lx-current" aria-hidden="true">
+          <div class="lx-cur"><span class="lx-chip">Reviewed</span><span class="lx-sk"></span></div>
+          <div class="lx-cur"><span class="lx-chip">Corrected</span><span class="lx-sk"></span></div>
+          <div class="lx-cur"><span class="lx-chip lx-flag">Check this one</span><span class="lx-sk"></span></div>
+        </div>
+      </li>
+
+      <li class="lx-cell lx-c-keys" data-lx-demo>
+        <div class="lx-cell-txt"><i>04</i><b>Keyboard first</b><span>A–D or 1–4 to answer, N and P to move. Built for long revision sessions.</span></div>
+        <div class="lx-demo lx-keys" aria-hidden="true">
+          <div class="lx-kb">
+            <span class="lx-key lx-k-a">A</span><span class="lx-key lx-k-b">B</span><span class="lx-key lx-k-c">C</span><span class="lx-key lx-k-d">D</span>
+            <span class="lx-key lx-k-p">P</span><span class="lx-key lx-k-n">N</span>
+          </div>
+        </div>
+      </li>
+
+      <li class="lx-cell lx-c-topics" data-lx-demo>
+        <div class="lx-cell-txt"><i>05</i><b>Find your weak topics</b><span>Your score by topic and track, so you revise what actually needs it.</span></div>
+        <div class="lx-demo lx-topics" aria-hidden="true">
+          <div class="lx-tp lx-weak"><span class="lx-tp-n">Neuromuscular — Nerve</span><b>54%</b><span class="lx-trk"><i class="lx-bar lx-b54"></i></span></div>
+          <div class="lx-tp"><span class="lx-tp-n">Epilepsy &amp; EEG</span><b>63%</b><span class="lx-trk"><i class="lx-bar lx-b63"></i></span></div>
+          <div class="lx-tp"><span class="lx-tp-n">Movement Disorders</span><b>71%</b><span class="lx-trk"><i class="lx-bar lx-b71"></i></span></div>
+          <div class="lx-tp"><span class="lx-tp-n">Vascular &amp; Stroke</span><b>78%</b><span class="lx-trk"><i class="lx-bar lx-b78"></i></span></div>
+          <div class="lx-tp"><span class="lx-tp-n">Headache &amp; Facial Pain</span><b>86%</b><span class="lx-trk"><i class="lx-bar lx-b86"></i></span></div>
+          <small>Sample scores</small>
+        </div>
+      </li>
+
+      <li class="lx-cell lx-c-devices" data-lx-demo>
+        <div class="lx-cell-txt"><i>06</i><b>Ward or home</b><span>Phone between cases, laptop in the evening. One account, nothing to install.</span></div>
+        <div class="lx-demo lx-devices" aria-hidden="true">
+          <div class="lx-dv lx-phone"><span class="lx-dv-bar"><i></i></span><span class="lx-sk"></span><span class="lx-sk lx-s60"></span></div>
+          <div class="lx-dv-link"><i></i></div>
+          <div class="lx-dv lx-laptop"><span class="lx-dv-screen"><span class="lx-dv-bar"><i></i></span><span class="lx-sk"></span><span class="lx-sk lx-s60"></span></span><span class="lx-dv-base"></span></div>
+        </div>
+      </li>
     </ul>
-  </section>
 
-  <!-- ---- 02 Plans ---- -->
-  <section class="landsec" id="plans">
-    <div class="sechead">
+    <div class="lx-app" id="homescreen" data-lx-demo data-ag-entry="any">
+      <div class="lx-app-copy">
+        <h3 class="lx-h3">Keep it one tap away.</h3>
+        <p>Put CerebrobanQ on your Home Screen and it opens full screen, like an app, with its own icon. It works on a computer too. Nothing to download.</p>
+        <div class="lx-app-acts">
+          <button type="button" class="lx-btn primary lx-auto" data-ag-open="install"><span data-ag-label>Add to Home Screen</span></button>
+          <button type="button" class="lx-linkbtn" data-ag-open data-ag-entry="steps" hidden>Show the steps</button>
+        </div>
+      </div>
+      <div class="lx-hs" aria-hidden="true">
+        <div class="lx-hs-phone">
+          <div class="lx-hs-grid"><i></i><i></i><i></i><i></i><i></i><span class="lx-hs-app"><i class="ag-tile"></i><em>CerebrobanQ</em></span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lx-sec" id="plans">
+  <div class="lx-wrap">
+    <div class="lx-sechead">
       <div>
-        <p class="secnum">02 &mdash; Plans</p>
-        <h2 class="sech2">Same bank on every plan.</h2>
+        <p class="lx-secnum">02 — Plans</p>
+        <h2 class="lx-h2">Same bank on every plan.</h2>
       </div>
-      <p class="secaside">Renewing early never loses time: the new period starts the day the old
-        one ends.</p>
+      <p class="lx-aside">Renewing early never loses time: the new period starts the day the old one ends.</p>
     </div>
-    <div class="plans" id="planCards">
-      <div class="plan" data-plan-card="m3">
-        <div class="pname">3 months</div>
-        <div class="pprice"><b data-plan-amount>300</b><span>SAR</span></div>
-        <div class="pnote">100 SAR a month &middot; billed once</div>
-        <ul class="pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
-        <button type="button" data-choose-plan="m3">Choose 3 months</button>
+    <div class="lx-plans" id="planCards" data-lx-play>
+      <div class="lx-plan" data-plan-card="m3" data-lx-tilt>
+        <div class="lx-pname">3 months</div>
+        <div class="lx-pprice"><b data-plan-amount>300</b><span>SAR</span></div>
+        <div class="lx-pnote">100 SAR a month · billed once</div>
+        <ul class="lx-pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
+        <button type="button" class="lx-btn" data-choose-plan="m3">Choose 3 months</button>
       </div>
-      <div class="plan" data-plan-card="m6">
-        <div class="pname">6 months</div>
-        <div class="pprice"><b data-plan-amount>550</b><span>SAR</span></div>
-        <div class="pnote">About 92 SAR a month &middot; <em>Save 8%</em></div>
-        <ul class="pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
-        <button type="button" data-choose-plan="m6">Choose 6 months</button>
+      <div class="lx-plan" data-plan-card="m6" data-lx-tilt>
+        <div class="lx-pname">6 months</div>
+        <div class="lx-pprice"><b data-plan-amount>550</b><span>SAR</span></div>
+        <div class="lx-pnote">About 92 SAR a month · <em>Save 8%</em></div>
+        <ul class="lx-pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
+        <button type="button" class="lx-btn" data-choose-plan="m6">Choose 6 months</button>
       </div>
-      <div class="plan best" data-plan-card="m12">
-        <div class="pname">1 year <span class="pbadge">Best value</span></div>
-        <div class="pprice"><b data-plan-amount>900</b><span>SAR</span></div>
-        <div class="pnote">75 SAR a month &middot; <em>Save 25%</em></div>
-        <ul class="pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
-        <button type="button" class="primary" data-choose-plan="m12">Choose 1 year</button>
+      <div class="lx-plan best" data-plan-card="m12" data-lx-tilt>
+        <span class="lx-beam" aria-hidden="true"></span>
+        <div class="lx-pname">1 year <span class="lx-pbadge">Best value</span></div>
+        <div class="lx-pprice"><b data-plan-amount>900</b><span>SAR</span></div>
+        <div class="lx-pnote">75 SAR a month · <em>Save 25%</em></div>
+        <ul class="lx-pfeats"><li>All <span data-qcount-inline>2,807</span> questions</li><li>Explanations and sources</li><li>Exam mode and topic analytics</li></ul>
+        <button type="button" class="lx-btn primary" data-choose-plan="m12">Choose 1 year</button>
       </div>
     </div>
-    <p class="plansnote">Prices in Saudi riyals. Paid through Tap &mdash; Visa, Mastercard, mada and Apple Pay.
-      Choosing a plan opens the Create account tab above.</p>
-  </section>
+    <p class="lx-plansnote">Prices in Saudi riyals. Paid through Tap — Visa, Mastercard, mada and Apple Pay. Choosing a plan opens the Create account tab above.</p>
+  </div>
+</section>
 
-  <!-- ---- 03 Programme directors ---- -->
-  <section class="landsec dirsec" id="directors">
-    <div class="dirgrid">
+<section class="lx-sec" id="directors">
+  <div class="lx-wrap">
+    <div class="lx-dirgrid">
+      <div class="lx-dir-copy">
+        <p class="lx-secnum">03 — Programme directors</p>
+        <h2 class="lx-h2">Run your whole programme on one bank.</h2>
+        <p class="lx-dirblurb">Buy seats for your residents as one group, billed yearly. You get a mock bank they have never seen, a weekly report on each of them, and a consultant of your choice to keep watch.</p>
+        <button type="button" class="lx-btn primary lx-auto" data-gtab-go="directors">Request a quote</button>
+        <p class="lx-dirnote">Opens the Directors tab in the window above. We usually reply within a day.</p>
+      </div>
+      <ul class="lx-perks" data-lx-play>
+        <li class="lx-perk"><b>400+</b><div><strong>Director-only mock bank</strong><span>MCQs that are not in the residents’ bank, for internal mock exams they cannot have seen.</span></div></li>
+        <li class="lx-perk"><b>Weekly</b><div><strong>A report on every resident</strong><span>Progress by topic and track, each week, for each individual.</span></div></li>
+        <li class="lx-perk"><b>1</b><div><strong>A consultant of your choice</strong><span>Assign someone to monitor the cohort alongside you.</span></div></li>
+        <li class="lx-perk"><b>Yearly</b><div><strong>Group seats, one invoice</strong><span>Tell us how many residents. We send the quote.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="lx-foot">
+  <div class="lx-wrap">
+    <div class="lx-fcols">
       <div>
-        <p class="secnum">03 &mdash; Programme directors</p>
-        <h2 class="sech2">Run your whole programme<br>on one bank.</h2>
-        <p class="dirblurb">Buy seats for your residents as one group, billed yearly. You get a mock
-          bank they have never seen, a weekly report on each of them, and a consultant of your
-          choice to keep watch.</p>
-        <button type="button" class="primary" data-gtab-go="directors">Request a quote</button>
-        <p class="dirnote">Opens the Directors tab in the window above. We usually reply within a day.</p>
+        <h3>Support</h3>
+        <p>A wrong question, a failed payment, or you cannot get in: write to <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a>. For a faulty question, the <b>Report a problem</b> button under it is faster.</p>
+        <p><button type="button" class="lx-linkbtn" data-ag-open data-ag-entry="any">Use CerebrobanQ like an app</button></p>
+        <h3 class="lx-gap">Follow us</h3>
+        <p>Daily neurology board MCQs and short explainer videos.</p>
+        <div class="lx-social">
+          <a href="https://www.instagram.com/cerebrobanq/" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"></circle></svg>Instagram</a>
+          <a href="https://www.tiktok.com/@cerebrobanq" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.6 1.5V6.8a4.6 4.6 0 0 1-4.6-4.6z"></path></svg>TikTok</a>
+          <a href="https://www.youtube.com/@cerebrobanq" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"></path></svg>YouTube</a>
+        </div>
       </div>
-      <div class="perks">
-        <div class="perk"><b>400+</b><div><strong>Director-only mock bank</strong><span>MCQs that are not in the residents&rsquo; bank, for internal mock exams they cannot have seen.</span></div></div>
-        <div class="perk"><b>Weekly</b><div><strong>A report on every resident</strong><span>Progress by topic and track, each week, for each individual.</span></div></div>
-        <div class="perk"><b>1</b><div><strong>A consultant of your choice</strong><span>Assign someone to monitor the cohort alongside you.</span></div></div>
-        <div class="perk"><b>Yearly</b><div><strong>Group seats, one invoice</strong><span>Tell us how many residents. We send the quote.</span></div></div>
+      <div>
+        <h3>About the questions</h3>
+        <p>All papers are written to resemble the real examinations in style, level and blueprint. They are not the SCFHS bank and nothing is copied from it. Compiled from multiple neurology references and cross-checked against standard textbooks and current guidelines, each explanation citing its source. Where sources disagree, a question is marked <b>check this one</b>.</p>
       </div>
-    </div>
-  </section>
-
-  <footer class="landfoot">
-   <div class="fcols">
-    <div>
-      <h3>Support</h3>
-      <p>A wrong question, a failed payment, or you cannot get in: write to
-        <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a>. For a faulty question, the
-        <b>Report a problem</b> button under it is faster.</p>
-      <h3 style="margin-top:22px">Follow us</h3>
-      <p>Daily neurology board MCQs and short explainer videos.</p>
-      <div class="social">
-        <a href="https://www.instagram.com/cerebrobanq/" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.1 0-3.5 0-4.7.1-1.1.1-1.7.2-2.1.4-.5.2-.9.4-1.2.8-.4.4-.6.7-.8 1.2-.2.4-.3 1-.4 2.1C2.7 8.5 2.7 8.9 2.7 12s0 3.5.1 4.7c.1 1.1.2 1.7.4 2.1.2.5.4.9.8 1.2.4.4.7.6 1.2.8.4.2 1 .3 2.1.4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.7-.2 2.1-.4.5-.2.9-.4 1.2-.8.4-.4.6-.7.8-1.2.2-.4.3-1 .4-2.1.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.2-.4-.4-.7-.6-1.2-.8-.4-.2-1-.3-2.1-.4C15.5 4 15.1 4 12 4zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 8.1a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zm6.2-8.3a1.1 1.1 0 1 1-2.3 0 1.1 1.1 0 0 1 2.3 0z"/></svg>Instagram</a>
-        <a href="https://www.tiktok.com/@cerebrobanq" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.3 6.2V8.6a7.9 7.9 0 0 0 4.6 1.5V6.8a4.6 4.6 0 0 1-4.6-4.6z"/></svg>TikTok</a>
-        <a href="https://www.youtube.com/@cerebrobanq" target="_blank" rel="noopener noreferrer" aria-label="CerebrobanQ on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>YouTube</a>
+      <div>
+        <h3>Disclaimer</h3>
+        <p>Exam revision only. Not clinical guidance, not a substitute for reading, and no guarantee of exam success. Independent: not affiliated with, endorsed by or produced by the Saudi Commission for Health Specialties or any programme or hospital.</p>
+      </div>
+      <div>
+        <h3>Legal and registration</h3>
+        <p><a href="#" data-policy="refund">Refund and Cancellation Policy</a><br><a href="#" data-policy="terms">Terms and Conditions</a><br><span class="lx-fdim">Both published in Arabic and English.</span></p>
+        <div class="crbadge">
+          <span class="seal" role="img" aria-label="Ministry of Commerce, Kingdom of Saudi Arabia"></span>
+          <span class="crtxt">Registered establishment, Ministry of Commerce, KSA<span class="crno">CerebroPilot Establishment · CR 7054697367 · Riyadh · Active</span></span>
+          <a class="verify" href="https://qr.saudibusiness.gov.sa/viewcr?nCrNumber=bzEmMw4rHKNZm7ykjU7LsA==" target="_blank" rel="noopener noreferrer">Verify →</a>
+        </div>
       </div>
     </div>
-    <div>
-      <h3>About the questions</h3>
-      <p>All papers are written to resemble the real examinations in style,
-        level and blueprint. They are not the SCFHS bank and nothing is copied from it. Compiled from
-        multiple neurology references and cross-checked against standard textbooks and current
-        guidelines, each explanation citing its source. Where sources disagree, a question is marked
-        <b>check this one</b>.</p>
+    <div class="lx-fbar">
+      <span>© 2026 CerebroPilot Establishment, Riyadh, Saudi Arabia · <a href="https://cerebropilot.com" target="_blank" rel="noopener">cerebropilot.com</a></span>
+      <span>Payments processed by Tap Payments. Card details are never entered on or stored by this site.</span>
     </div>
-    <div>
-      <h3>Disclaimer</h3>
-      <p>Exam revision only. Not clinical guidance, not a substitute for reading, and no guarantee of
-        exam success. Independent: not affiliated with, endorsed by or produced by the Saudi
-        Commission for Health Specialties or any programme or hospital.</p>
-    </div>
-    <div>
-      <h3>Legal and registration</h3>
-      <p><a href="#" data-policy="refund">Refund and Cancellation Policy</a><br>
-         <a href="#" data-policy="terms">Terms and Conditions</a><br>
-         <span class="fdim">Both published in Arabic and English.</span></p>
-      <div class="crbadge">
-        <span class="seal" role="img" aria-label="Ministry of Commerce, Kingdom of Saudi Arabia"></span>
-        <span class="crtxt">Registered establishment, Ministry of Commerce, KSA
-          <span class="crno">CerebroPilot Establishment &middot; CR 7054697367 &middot; Riyadh &middot; Active</span>
-        </span>
-        <a class="verify" href="https://qr.saudibusiness.gov.sa/viewcr?nCrNumber=bzEmMw4rHKNZm7ykjU7LsA=="
-           target="_blank" rel="noopener noreferrer">Verify &rarr;</a>
-      </div>
-    </div>
-   </div>
-   <div class="fbar">
-     <span>&copy; 2026 CerebroPilot Establishment, Riyadh, Saudi Arabia &middot; <a href="https://cerebropilot.com" rel="noopener">cerebropilot.com</a></span>
-     <span>Payments processed by Tap Payments. Card details are never entered on or stored by this site.</span>
-   </div>
-  </footer>
-
- </div>
+  </div>
+</footer>
+</div>
 </div>
 
 <!-- ============ APP ============ -->
 <div id="app" class="wrap hide">
   <header>
     <div class="top">
-      <h1><span class="brandmark sm" role="img" aria-label="CerebroPilot"></span>CerebrobanQ</h1>
+      <h1><span class="g-logo3d g-sm" data-logo3d data-spin="./logo-spin.webp" role="img" aria-label="CerebroPilot"></span>CerebrobanQ</h1>
       <div class="who"><span class="em" id="uemail"></span><button class="themebtn" data-theme-toggle type="button"></button><button id="signout">Sign out</button></div>
     </div>
     <div class="tabs">
@@ -1608,6 +2228,13 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2p
   </header>
 
   <div id="trialBanner" class="hide"></div>
+  <div id="agBar" data-ag-entry="bar" hidden>
+    <button type="button" class="ag-bar-go" data-ag-open="install">
+      <i class="ag-tile" aria-hidden="true"></i>
+      <span class="ag-bar-t"><b>CerebrobanQ on your Home Screen</b><span>It opens like an app. <em class="ag-if-manual">Show me how</em><em class="ag-if-auto">Add it now</em></span></span>
+    </button>
+    <button type="button" class="ag-bar-x" data-ag-dismiss aria-label="Dismiss"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button>
+  </div>
   <div id="profileWall" class="hide"></div>
   <div id="viewPractice"></div>
   <div id="viewProgress" class="hide"></div>
@@ -1629,7 +2256,8 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2p
     Need help? <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a> ·
     <a href="#" id="aboutLink">About &amp; disclaimer</a> ·
     <a href="#" data-policy="refund">Refund policy</a> ·
-    <a href="#" data-policy="terms">Terms</a>
+    <a href="#" data-policy="terms">Terms</a> ·
+    <a href="#" data-ag-open data-ag-entry="any">Add to Home Screen</a>
     <div id="aboutBox" class="hide">
       <p><b>About the questions.</b> The Part 1, Part 2 and Promotion papers are written to
         <b>resemble</b> the real examinations in style, level and blueprint. They are <b>not</b>
@@ -9873,6 +10501,1103 @@ html.lib-pl-open .lib-article h2,html.lib-pl-open .lib-article h3,html.lib-pl-op
   }
   // sign-in can happen long after page load, so keep a cheap watch until the owner appears
   var iv=setInterval(function(){ install(); if(installed) clearInterval(iv); },1500);
+})();
+</script>
+
+<!-- ===== Use it like an app: the Home Screen guide (staged 25 Dec 2026) =====
+     Additive and self-contained. One sheet with the steps for iPhone and iPad, Android and computers,
+     opened by anything that carries data-ag-open: the band and the links on the landing page, the
+     one-time banner on the Practice screen and the link in the app footer. Where the browser offers
+     a one-tap "add" (Chrome, Edge, Samsung Internet) the buttons use it; everywhere else they show
+     the steps. It never reads or writes application state and never calls an RPC. The only thing it
+     stores is qbank.a2hs = off, once the banner has been dismissed or used.
+     There is deliberately no service worker: see the note beside the manifest link in the head. -->
+<div class="ag-scrim" hidden></div>
+<dialog id="cbqAppGuide" class="ag" closedby="any" aria-labelledby="agTitle">
+  <div class="ag-head">
+    <span class="ag-grab" aria-hidden="true"></span>
+    <h1 class="ag-title" id="agTitle">Use CerebrobanQ like an app</h1>
+    <button type="button" class="ag-x" data-ag-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"></path></svg></button>
+    <p class="ag-sub">It opens full screen from its own icon. Nothing to download; it still needs an internet connection.</p>
+    <div class="ag-tabs" role="tablist" aria-label="Your device">
+      <button type="button" class="ag-tab" role="tab" id="agTab-ios" aria-controls="agPanel-ios" aria-selected="false" tabindex="-1" data-ag-tab="ios">iPhone, iPad</button>
+      <button type="button" class="ag-tab" role="tab" id="agTab-android" aria-controls="agPanel-android" aria-selected="false" tabindex="-1" data-ag-tab="android">Android</button>
+      <button type="button" class="ag-tab" role="tab" id="agTab-desktop" aria-controls="agPanel-desktop" aria-selected="false" tabindex="-1" data-ag-tab="desktop">Computer</button>
+      <span class="ag-ink" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="ag-body">
+    <div class="ag-panel" role="tabpanel" id="agPanel-ios" aria-labelledby="agTab-ios" data-ag-panel="ios" hidden>
+      <p class="ag-warn" data-ag-inapp hidden>You are viewing this inside another app, which cannot add it. Open the page in Safari first: look for <b>Open in Safari</b> or <b>Open in browser</b> in that app’s menu.</p>
+      <ol class="ag-steps">
+        <li class="ag-step"><div class="ag-t"><b>Open this page in Safari.</b></div><div class="ag-art" aria-hidden="true"><span class="g-pill"><i class="g-lock"></i><em>cerebrobanq.com</em></span></div></li>
+        <li class="ag-step"><div class="ag-t"><b>Tap <span class="ag-k">⋯</span>, then Share.</b><span>No ⋯ beside the address bar? Tap the Share button instead.</span></div><div class="ag-art a-bar" aria-hidden="true"><span class="g-pill"><i class="g-sk"></i></span><span class="g-dot g-more g-hot"><i></i><i></i><i></i></span></div></li>
+        <li class="ag-step"><div class="ag-t"><b>Tap Add to Home Screen.</b><span>Scroll down to find it, or add it in Edit Actions.</span></div><div class="ag-art a-rows" aria-hidden="true"><span class="g-row"><i class="g-sk"></i></span><span class="g-row g-hot"><i class="g-plus"></i><em>Add to Home Screen</em></span><span class="g-row"><i class="g-sk"></i></span></div></li>
+        <li class="ag-step"><div class="ag-t"><b>Leave Open as Web App on, then tap Add.</b></div><div class="ag-art a-add" aria-hidden="true"><span class="g-row"><em>Open as Web App</em><i class="g-toggle"></i></span><span class="g-btn g-hot">Add</span></div></li>
+      </ol>
+      <div class="ag-then"><span class="ag-home" aria-hidden="true"><i></i><i></i><i></i><i class="g-tile"></i></span><p><b>Then open it from your Home Screen</b> and sign in there with the 6-digit code. Use the code, not the email link, which may open in Safari instead.</p></div>
+    </div>
+    <div class="ag-panel" role="tabpanel" id="agPanel-android" aria-labelledby="agTab-android" data-ag-panel="android" hidden>
+      <p class="ag-warn" data-ag-inapp hidden>You are viewing this inside another app, which cannot add it. Open the page in Chrome first: look for <b>Open in Chrome</b> or <b>Open in browser</b> in that app’s menu.</p>
+      <div class="ag-quick" data-ag-quick hidden><p>Your browser can add it for you.</p><button type="button" class="ag-go" data-ag-install>Add CerebrobanQ now</button><span>Or do it by hand:</span></div>
+      <ol class="ag-steps">
+        <li class="ag-step"><div class="ag-t"><b>Open this page in Chrome.</b></div><div class="ag-art" aria-hidden="true"><span class="g-pill"><i class="g-lock"></i><em>cerebrobanq.com</em></span></div></li>
+        <li class="ag-step"><div class="ag-t"><b>Tap <span class="ag-k">⋮</span> beside the address bar.</b></div><div class="ag-art a-bar" aria-hidden="true"><span class="g-pill"><i class="g-sk"></i></span><span class="g-dot g-kebab g-hot"><i></i><i></i><i></i></span></div></li>
+        <li class="ag-step"><div class="ag-t"><b>Tap Install and create shortcut, then Install.</b><span>Older versions of Chrome say Add to Home screen.</span></div><div class="ag-art a-rows" aria-hidden="true"><span class="g-row"><i class="g-sk"></i></span><span class="g-row g-hot g-two"><i class="g-plus"></i><em>Install and create shortcut</em></span><span class="g-row"><i class="g-sk"></i></span></div></li>
+      </ol>
+      <p class="ag-note">Samsung Internet or another browser? Look for Add to Home screen or Install in its menu.</p>
+      <div class="ag-then"><span class="ag-home" aria-hidden="true"><i></i><i></i><i></i><i class="g-tile"></i></span><p><b>Then open it from your Home Screen.</b> If it asks you to sign in, use the 6-digit code.</p></div>
+    </div>
+    <div class="ag-panel" role="tabpanel" id="agPanel-desktop" aria-labelledby="agTab-desktop" data-ag-panel="desktop" hidden>
+      <div class="ag-quick" data-ag-quick hidden><p>Your browser can add it for you.</p><button type="button" class="ag-go" data-ag-install>Add CerebrobanQ now</button><span>Or do it by hand:</span></div>
+      <ul class="ag-paths">
+        <li><b>Chrome</b><span class="ag-path"><span class="ag-k">⋮</span><i>›</i><span class="ag-k">Cast, save, and share</span><i>›</i><span class="ag-k">Install page as app</span></span><small>On some pages an Install icon also shows at the right of the address bar.</small></li>
+        <li><b>Edge</b><span class="ag-path"><span class="ag-k">…</span><i>›</i><span class="ag-k">More tools</span><i>›</i><span class="ag-k">Apps</span><i>›</i><span class="ag-k">Install this site as an app</span></span><small>In some versions Apps sits directly in the … menu.</small></li>
+        <li><b>Safari on Mac</b><span class="ag-path"><span class="ag-k">File</span><i>›</i><span class="ag-k">Add to Dock</span></span><small>Needs macOS Sonoma 14 or later.</small></li>
+      </ul>
+      <div class="ag-then"><span class="ag-home" aria-hidden="true"><i></i><i></i><i></i><i class="g-tile"></i></span><p><b>It opens in its own window.</b> Keep it in your Dock or taskbar. If it asks you to sign in, use the 6-digit code.</p></div>
+    </div>
+  </div>
+  <div class="ag-foot">
+    <button type="button" class="ag-done" data-ag-close>Done</button>
+  </div>
+</dialog>
+<script id="app-guide">
+(function () {
+  'use strict';
+  /* The 3D logo: set(true) fetches the strip once and turns, set(false) rests on the front view.
+     With once, it makes a single turn each time it appears and again when pointed at. */
+  function createLogo3d(el, once) {
+    var url = el && el.getAttribute('data-spin'), want = false, ready = false, img = null;
+    function paint() {
+      if (!el) return;
+      var go = want && ready;
+      el.style.backgroundImage = go ? 'url("' + url + '")' : '';
+      el.classList.toggle('is-once', !!once);
+      el.classList.toggle('is-spin', go);
+    }
+    function again() { if (!once || !want || !ready) return; el.classList.remove('is-spin'); void el.offsetWidth; el.classList.add('is-spin'); }
+    function ended() { return !el.getAnimations || !el.getAnimations().some(function (a) { return a.playState === 'running'; }); }
+    function enter() { if (ended()) again(); }
+    var zone = el && el.parentNode;
+    if (zone && once) zone.addEventListener('pointerenter', enter, false);
+    return {
+      set: function (on) {
+        want = !!on && !!url;
+        if (want && !img) { img = new Image(); img.onload = function () { ready = true; paint(); }; img.src = url; }
+        paint();
+      },
+      destroy: function () { want = false; if (img) img.onload = null; if (zone) zone.removeEventListener('pointerenter', enter, false); paint(); }
+    };
+  }
+
+  /* "Use it like an app" guide for CerebrobanQ: behaviour only. Classic JS, string concatenation only.
+     The sheet itself (#cbqAppGuide, with the Home Screen steps for iPhone and iPad, Android and
+     computers) is plain markup in the page. Anything carrying data-ag-open opens it.
+     No service worker; nothing is stored except one flag that remembers the banner was dismissed.
+     createAppGuide(doc, opts) -> { open, close, promptInstall, refresh, state, destroy } */
+  function createAppGuide(doc, opts) {
+    opts = opts || {};
+    var win = doc.defaultView, nav = win.navigator, html = doc.documentElement;
+    var KEY = opts.storageKey || 'qbank.a2hs';
+    var dlg = doc.getElementById('cbqAppGuide');
+    var scrim = dlg && dlg.previousElementSibling && dlg.previousElementSibling.className === 'ag-scrim' ? dlg.previousElementSibling : null;
+    var off = [], deferred = null, flat = false, pressedOutside = false;
+    function on(el, ev, fn, o) { if (!el) return; el.addEventListener(ev, fn, o || false); off.push(function () { el.removeEventListener(ev, fn, o || false); }); }
+    function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+    function mm(q) { try { return win.matchMedia(q).matches; } catch (e) { return false; } }
+
+    /* ---------- what is this device, and is the page already running as an app ---------- */
+    var ua = nav.userAgent || '';
+    var ios = /iPad|iPhone|iPod/.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    var platform = opts.platform || (ios ? 'ios' : android ? 'android' : 'desktop');
+    /* a page opened inside another app (a link tapped in Instagram, TikTok, WhatsApp...) cannot be added from there */
+    var inApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Snapchat|LinkedInApp|Twitter|WhatsApp|Line\/|GSA\/|; wv\)/i.test(ua) ||
+                (ios && !/Safari\//.test(ua));
+    if (opts.inApp === true || opts.inApp === false) inApp = opts.inApp;
+    function standalone() {
+      if (opts.standalone === true || opts.standalone === false) return opts.standalone;
+      return mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)') || mm('(display-mode: minimal-ui)') || nav.standalone === true;
+    }
+    var state = { platform: platform, inApp: inApp, standalone: standalone(), canInstall: false, open: false, tab: platform };
+
+    function dismissed() { try { return win.localStorage.getItem(KEY) === 'off'; } catch (e) { return false; } }
+    function dismiss() { try { win.localStorage.setItem(KEY, 'off'); } catch (e) {} }
+
+    /* ---------- the three device tabs ---------- */
+    var ORDER = ['ios', 'android', 'desktop'];
+    function select(id, focus) {
+      if (!dlg) return;
+      var idx = Math.max(0, ORDER.indexOf(id));
+      each(dlg.querySelectorAll('[data-ag-tab]'), function (t) {
+        var sel = t.getAttribute('data-ag-tab') === ORDER[idx];
+        t.setAttribute('aria-selected', sel ? 'true' : 'false'); t.tabIndex = sel ? 0 : -1;
+        if (sel) t.setAttribute('autofocus', ''); else t.removeAttribute('autofocus');
+        if (sel && focus) t.focus();
+      });
+      each(dlg.querySelectorAll('[data-ag-panel]'), function (p) { p.hidden = p.getAttribute('data-ag-panel') !== ORDER[idx]; });
+      var tabs = dlg.querySelector('.ag-tabs'); if (tabs) tabs.style.setProperty('--agi', String(idx));
+      var body = dlg.querySelector('.ag-body'); if (body) body.scrollTop = 0;
+      state.tab = ORDER[idx];
+    }
+
+    /* ---------- everything on the page that depends on the state above ---------- */
+    function refresh() {
+      state.standalone = standalone();
+      state.canInstall = !!deferred;
+      html.classList.toggle('ag-standalone', state.standalone);
+      html.classList.toggle('ag-can-install', state.canInstall);
+      var touch = platform !== 'desktop';
+      each(doc.querySelectorAll('[data-ag-entry]'), function (el) {
+        var kind = el.getAttribute('data-ag-entry'), hide = state.standalone && !opts.preview;
+        if (kind === 'touch' && !touch && !opts.preview) hide = true;
+        if (kind === 'bar' && !opts.preview && (!touch || dismissed())) hide = true;
+        if (kind === 'steps' && !state.canInstall) hide = true;      /* "show the steps" only matters beside a one-tap button */
+        el.hidden = hide;
+      });
+      each(doc.querySelectorAll('[data-ag-label]'), function (el) {
+        el.textContent = touch ? 'Add to Home Screen' : 'Add to this computer';
+      });
+      if (dlg) {
+        each(dlg.querySelectorAll('[data-ag-quick]'), function (el) { el.hidden = !state.canInstall; });
+        each(dlg.querySelectorAll('[data-ag-inapp]'), function (el) { el.hidden = !inApp; });
+      }
+    }
+
+    /* ---------- open and close ---------- */
+    function outside(e) {
+      var r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    }
+    function open(which, how) {
+      if (!dlg) return;
+      dlg.classList.toggle('ag-dark', !!(opts.dark && opts.dark()));
+      refresh();
+      select(which && ORDER.indexOf(which) >= 0 ? which : platform, false);
+      if (dlg.hasAttribute('open')) return;
+      flat = how === 'flat' || typeof dlg.showModal !== 'function';
+      dlg.classList.toggle('ag-flat', flat);
+      if (flat) {
+        /* no top layer: the still preview on the design canvas, and browsers too old for showModal() */
+        if (scrim) scrim.hidden = false;
+        dlg.setAttribute('open', '');
+      } else {
+        dlg.showModal();
+      }
+      state.open = true;
+    }
+    function close() {
+      if (!dlg) return;
+      if (flat) { dlg.removeAttribute('open'); if (scrim) scrim.hidden = true; state.open = false; }
+      else if (dlg.open) dlg.close();
+    }
+    if (dlg) {
+      on(dlg, 'click', function (e) {
+        var t = e.target.closest ? e.target.closest('[data-ag-close],[data-ag-tab],[data-ag-install]') : null;
+        if (!t) return;
+        if (t.hasAttribute('data-ag-close')) close();
+        else if (t.hasAttribute('data-ag-tab')) select(t.getAttribute('data-ag-tab'), false);
+        else if (t.hasAttribute('data-ag-install')) promptInstall();
+      });
+      on(dlg, 'keydown', function (e) {
+        /* The bank answers a question on A to D and 1 to 4 and moves on N, P and the arrow keys, from a listener on
+           the window. A key pressed while this sheet is open is meant for the sheet, so it goes no further. */
+        e.stopPropagation();
+        var t = e.target; if (!t || !t.getAttribute || t.getAttribute('role') !== 'tab') return;
+        var i = ORDER.indexOf(t.getAttribute('data-ag-tab'));
+        var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? ORDER.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault(); select(ORDER[(n + ORDER.length) % ORDER.length], true);
+      });
+      on(dlg, 'close', function () { state.open = false; dlg.returnValue = ''; if (scrim) scrim.hidden = true; });
+      on(scrim, 'click', close);
+      /* a click or tap outside closes it where the browser does not do that itself yet (closedby is missing in Safari).
+         The pointer position is tested, not the target, and both the press and the release must be outside. */
+      var HDE = win.HTMLDialogElement;
+      if (!HDE || !('closedBy' in HDE.prototype)) {
+        on(dlg, 'pointerdown', function (e) { pressedOutside = !flat && outside(e); });
+        on(dlg, 'pointerup', function (e) { if (pressedOutside && !flat && outside(e)) close(); pressedOutside = false; });
+      }
+    }
+
+    /* ---------- one-tap add, where the browser offers it (Chrome, Edge and Samsung Internet) ---------- */
+    function promptInstall() {
+      if (!deferred) return false;
+      var d = deferred; deferred = null;
+      try {
+        d.prompt();
+        if (d.userChoice && d.userChoice.then) d.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { dismiss(); close(); } refresh(); }, refresh);
+      } catch (e) {}
+      refresh();
+      return true;
+    }
+    on(win, 'beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; refresh(); });
+    on(win, 'appinstalled', function () { deferred = null; dismiss(); close(); refresh(); });
+
+    on(doc, 'click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-ag-open],[data-ag-dismiss]') : null;
+      if (!t) return;
+      e.preventDefault();
+      if (t.hasAttribute('data-ag-dismiss')) { dismiss(); refresh(); return; }
+      var from = t.closest('[data-ag-entry="bar"]');
+      if (from) dismiss();                                    /* asked once is enough: the banner does not come back */
+      if (t.getAttribute('data-ag-open') === 'install' && promptInstall()) return;
+      open();
+      if (from) refresh();
+    });
+    try {
+      var dm = win.matchMedia('(display-mode: standalone)');
+      if (dm.addEventListener) on(dm, 'change', refresh);
+    } catch (e) {}
+
+    refresh();
+    if (opts.preview) open(typeof opts.preview === 'string' ? opts.preview : platform, 'flat');
+
+    return {
+      open: open, close: close, promptInstall: promptInstall, refresh: refresh, state: state,
+      destroy: function () {
+        off.forEach(function (f) { f(); }); off = [];
+        if (dlg) { if (flat) dlg.removeAttribute('open'); else if (dlg.open) dlg.close(); }
+        if (scrim) scrim.hidden = true;
+        html.classList.remove('ag-standalone'); html.classList.remove('ag-can-install');
+      }
+    };
+  }
+
+  try {
+    var gate = document.getElementById('gate');
+    createAppGuide(document, { dark: function () { return !!(gate && !gate.classList.contains('hide')); } });
+
+    /* The bank's logo turns once when the bank opens and when pointed at, then rests: nothing keeps moving beside a question. */
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)'), bankLogo = createLogo3d(document.querySelector('#app [data-logo3d]'), true);
+    var bankOpen = function () { bankLogo.set(!still.matches && !(gate && !gate.classList.contains('hide'))); };
+    bankOpen();
+    if (gate && 'MutationObserver' in window) new MutationObserver(bankOpen).observe(gate, { attributes: true, attributeFilter: ['class'] });
+
+    /* The browser's own bar, and the status bar of the installed app, take the colour of whichever
+       screen is up: the landing's navy, or the bank's ground in the resident's chosen theme. */
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var paint = function () {
+      if (!meta) return;
+      var c = '#0A0E16';
+      if (gate && gate.classList.contains('hide')) {
+        try { c = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || c; } catch (e) {}
+      }
+      if (meta.getAttribute('content') !== c) meta.setAttribute('content', c);
+    };
+    paint();
+    if ('MutationObserver' in window) {
+      var mo = new MutationObserver(paint);
+      if (gate) mo.observe(gate, { attributes: true, attributeFilter: ['class'] });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    try { var mq = window.matchMedia('(prefers-color-scheme: light)'); if (mq.addEventListener) mq.addEventListener('change', paint); } catch (e) {}
+  } catch (e) { /* a throw here must never take the page down */ }
+})();
+</script>
+
+<!-- ===== Landing, 2027 design: the 3D stage and the motion (staged 25 Dec 2026) =====
+     Additive and self-contained, like the motion enhancer above. It never reads or writes application
+     state, never calls an RPC and never touches a sign-in handler: the tabs, the code box, the plan
+     buttons and the counts are still driven by the app module. It draws the hero (plain WebGL, no
+     library, nothing fetched), plays the small demos, and stops for good, giving the graphics memory
+     back, the moment the gate is hidden or replaced. Without WebGL the logo simply stays in the ring.
+     Every entry point is wrapped: a throw here must never take the page down. -->
+<script id="landing-2027">
+(function () {
+  'use strict';
+  /* The 3D logo: set(true) fetches the strip once and turns, set(false) rests on the front view.
+     With once, it makes a single turn each time it appears and again when pointed at. */
+  function createLogo3d(el, once) {
+    var url = el && el.getAttribute('data-spin'), want = false, ready = false, img = null;
+    function paint() {
+      if (!el) return;
+      var go = want && ready;
+      el.style.backgroundImage = go ? 'url("' + url + '")' : '';
+      el.classList.toggle('is-once', !!once);
+      el.classList.toggle('is-spin', go);
+    }
+    function again() { if (!once || !want || !ready) return; el.classList.remove('is-spin'); void el.offsetWidth; el.classList.add('is-spin'); }
+    function ended() { return !el.getAnimations || !el.getAnimations().some(function (a) { return a.playState === 'running'; }); }
+    function enter() { if (ended()) again(); }
+    var zone = el && el.parentNode;
+    if (zone && once) zone.addEventListener('pointerenter', enter, false);
+    return {
+      set: function (on) {
+        want = !!on && !!url;
+        if (want && !img) { img = new Image(); img.onload = function () { ready = true; paint(); }; img.src = url; }
+        paint();
+      },
+      destroy: function () { want = false; if (img) img.onload = null; if (zone) zone.removeEventListener('pointerenter', enter, false); paint(); }
+    };
+  }
+
+  /* CerebrobanQ living constellation: a WebGL brain made of nodes, synapse lines and
+     travelling signals, plus the wide constellation field behind it. No libraries.
+     Classic JS, string concatenation only. Returns null when WebGL is unavailable. */
+  function createBrainScene(canvas, opts) {
+    opts = opts || {};
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true }) ||
+           canvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+
+    var NODES = opts.nodes || 2908;      /* one per question in the bank */
+    var DUST = opts.dust == null ? 3400 : opts.dust;
+    var SEED = opts.seed || 20270101;
+    var PERSP = 3.1;
+    var HALO = opts.halo == null ? 0.07 : opts.halo;
+    var MODEL_SHIFT_Y = 0.17;
+    var TAU = Math.PI * 2;
+
+    function makeRng(seed) {
+      var s = seed >>> 0;
+      return function () {
+        s = (s + 0x6D2B79F5) | 0;
+        var t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    var rnd = makeRng(SEED);
+    function sstep(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+    /* ---------- anatomy, as implicit surfaces ---------- */
+    var GAP = 0.03;
+    var CA = 0.66, CBT = 0.62, CBB = 0.45, CZF = 0.98, CZB = 0.95;      /* cerebrum half-axes */
+    var TL = { cx: 0.405, cy: -0.345, cz: 0.215, ax: 0.215, ay: 0.185, az: 0.5, tilt: -0.25 };
+    var CBL = { cy: -0.515, cz: -0.57, ax: 0.5, ay: 0.25, az: 0.33 };
+    var tlc = Math.cos(TL.tilt), tls = Math.sin(TL.tilt);
+
+    function widthAt(dz) { return (1 - 0.2 * sstep(0.2, 1, dz)) * (1 - 0.1 * sstep(0.5, 1, -dz)); }
+    function insideCerebrum(x, y, z, m) {
+      var ax = Math.abs(x) - GAP; if (ax < 0) ax = 0;
+      var c = z > 0 ? CZF : CZB, b = y > 0 ? CBT : CBB;
+      var dz = z / c; if (dz > 1) dz = 1; if (dz < -1) dz = -1;
+      var a = CA * widthAt(dz);
+      var v = (ax * ax) / (a * a) + (y * y) / (b * b) + (z * z) / (c * c);
+      return v < m;
+    }
+    function insideTemporal(x, y, z, m) {
+      var lx = Math.abs(x) - TL.cx, ly = y - TL.cy, lz = z - TL.cz;
+      var ry = ly * tlc - lz * tls, rz = ly * tls + lz * tlc;
+      return (lx * lx) / (TL.ax * TL.ax) + (ry * ry) / (TL.ay * TL.ay) + (rz * rz) / (TL.az * TL.az) < m;
+    }
+    function insideCerebellum(x, y, z, m) {
+      var ly = y - CBL.cy, lz = z - CBL.cz;
+      return (x * x) / (CBL.ax * CBL.ax) + (ly * ly) / (CBL.ay * CBL.ay) + (lz * lz) / (CBL.az * CBL.az) < m;
+    }
+    function sulci(x, y, z) {
+      var u = z * 6.2 + 1.25 * Math.sin(y * 4.3 + x * 2.1) + 0.7 * Math.sin(x * 6.5 + 1.7);
+      var v = y * 6.8 + 1.05 * Math.sin(z * 4.9 + 0.6) + 0.85 * Math.sin(x * 5.2 + z * 2.2);
+      return Math.sin(u) * 0.62 + Math.sin(v) * 0.5 + Math.sin(u * 0.53 + v * 0.71) * 0.38;
+    }
+    function randDir() {
+      var z = rnd() * 2 - 1, a = rnd() * TAU, r = Math.sqrt(1 - z * z);
+      return [r * Math.cos(a), r * Math.sin(a), z];
+    }
+
+    /* each sampler returns [x,y,z,nx,ny,nz] or null when the point is culled */
+    function sampleCerebrum(keepSulci) {
+      var d = randDir(), side = rnd() < 0.5 ? -1 : 1;
+      var dx = Math.abs(d[0]), dy = d[1], dz = d[2];
+      if (dx < 0.035) return null;                              /* open medial face: the fissure */
+      var b = dy > 0 ? CBT : CBB, c = dz > 0 ? CZF : CZB;
+      var a = CA * widthAt(dz);
+      var x = a * dx, y = b * dy, z = c * dz;
+      if (dy > 0) y *= 1 - 0.1 * sstep(0.55, 1, dz);
+      var s = sulci(x * side + side * 0.7, y, z);
+      var as = Math.abs(s);
+      if (rnd() > sstep(0.04, keepSulci, as)) return null;
+      var k = 1 - 0.05 * (1 - sstep(0, 0.45, as));
+      x *= k; y *= k; z *= k;
+      var px = side * (GAP + x);
+      if (insideTemporal(px, y, z, 0.92)) return null;
+      if (insideCerebellum(px, y, z, 0.9)) return null;
+      var nx = side * dx / a, ny = dy / b, nz = dz / c, nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      return [px, y, z, nx / nl, ny / nl, nz / nl];
+    }
+    function sampleTemporal() {
+      var d = randDir(), side = rnd() < 0.5 ? -1 : 1;
+      var lx = TL.ax * d[0], ry = TL.ay * d[1], rz = TL.az * d[2];
+      var ly = ry * tlc + rz * tls, lz = -ry * tls + rz * tlc;
+      var x = side * (TL.cx + lx), y = TL.cy + ly, z = TL.cz + lz;
+      if (insideCerebrum(x, y, z, 0.97)) return null;
+      var st = Math.sin(ry * 34 + 0.9 * Math.sin(rz * 6 + side));
+      if (rnd() > sstep(0.05, 0.3, Math.abs(st))) return null;
+      var nx = d[0] / TL.ax, nyr = d[1] / TL.ay, nzr = d[2] / TL.az;
+      var ny = nyr * tlc + nzr * tls, nz = -nyr * tls + nzr * tlc;
+      var nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      return [x, y, z, side * nx / nl, ny / nl, nz / nl];
+    }
+    function sampleCerebellum() {
+      var d = randDir();
+      var x = CBL.ax * d[0], y = CBL.cy + CBL.ay * d[1], z = CBL.cz + CBL.az * d[2];
+      z += 0.05 * Math.exp(-(x * x) / 0.006) * (d[2] < 0 ? 1 : 0);
+      if (insideCerebrum(x, y, z, 1.0)) return null;
+      var sc = Math.sin(d[1] * 21 + 1.6 * Math.sin(d[0] * 3.1));
+      if (rnd() > sstep(0.1, 0.42, Math.abs(sc))) return null;
+      var nx = d[0] / CBL.ax, ny = d[1] / CBL.ay, nz = d[2] / CBL.az, nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      return [x, y, z, nx / nl, ny / nl, nz / nl];
+    }
+    function sampleStem() {
+      var t = rnd(), phi = rnd() * TAU;
+      var y = -0.27 - 0.78 * t, zc = -0.2 - 0.15 * t;
+      var pons = Math.exp(-Math.pow((t - 0.3) / 0.15, 2));
+      var r = 0.118 - 0.05 * t + 0.03 * pons;
+      var cs = Math.cos(phi), sn = Math.sin(phi);
+      var x = r * cs, z = zc + r * sn + (sn > 0 ? pons * 0.075 * sn : 0);
+      if (insideCerebrum(x, y, z, 0.98) || insideCerebellum(x, y, z, 0.96) || insideTemporal(x, y, z, 1)) return null;
+      return [x, y, z, cs, 0, sn];
+    }
+    function samplePart(keepSulci) {
+      var r = rnd();
+      if (r < 0.67) return sampleCerebrum(keepSulci);
+      if (r < 0.80) return sampleTemporal();
+      if (r < 0.945) return sampleCerebellum();
+      return sampleStem();
+    }
+
+    var TOTAL = NODES + DUST;
+    var pos = new Float32Array(TOTAL * 3), nrm = new Float32Array(TOTAL * 3);
+    var from = new Float32Array(TOTAL * 3), misc = new Float32Array(TOTAL * 4);
+    var energy = new Float32Array(TOTAL);
+    var count = 0, guard = 0;
+    while (count < TOTAL && guard < TOTAL * 60) {
+      guard++;
+      var isNode = count < NODES;
+      var p = samplePart(isNode ? 0.34 : 0.26);
+      if (!p) continue;
+      var i3 = count * 3, i4 = count * 4;
+      pos[i3] = p[0]; pos[i3 + 1] = p[1] + MODEL_SHIFT_Y; pos[i3 + 2] = p[2];
+      nrm[i3] = p[3]; nrm[i3 + 1] = p[4]; nrm[i3 + 2] = p[5];
+      misc[i4] = rnd();                                         /* assembly delay */
+      misc[i4 + 1] = isNode ? 2.9 + rnd() * 1.7 : 1.5 + rnd() * 0.9; /* size, css px */
+      misc[i4 + 2] = isNode ? 0.66 + rnd() * 0.3 : 0.42;                         /* brightness class */
+      misc[i4 + 3] = rnd();                                     /* phase */
+      count++;
+    }
+    TOTAL = count;
+
+    /* ---------- synapses: each node joins its two nearest neighbours ---------- */
+    var CELL = 0.1, grid = {};
+    function key(a, b, c) { return a + '|' + b + '|' + c; }
+    var n;
+    for (n = 0; n < NODES; n++) {
+      var gk = key(Math.floor(pos[n * 3] / CELL), Math.floor(pos[n * 3 + 1] / CELL), Math.floor(pos[n * 3 + 2] / CELL));
+      (grid[gk] || (grid[gk] = [])).push(n);
+    }
+    var edges = [], adj = [], seen = {};
+    for (n = 0; n < NODES; n++) adj.push([]);
+    var MAXD2 = 0.115 * 0.115;
+    for (n = 0; n < NODES; n++) {
+      var x0 = pos[n * 3], y0 = pos[n * 3 + 1], z0 = pos[n * 3 + 2];
+      var gx = Math.floor(x0 / CELL), gy = Math.floor(y0 / CELL), gz = Math.floor(z0 / CELL);
+      var b1 = -1, b2 = -1, d1 = 1e9, d2 = 1e9;
+      for (var ix = -1; ix <= 1; ix++) for (var iy = -1; iy <= 1; iy++) for (var iz = -1; iz <= 1; iz++) {
+        var cell = grid[key(gx + ix, gy + iy, gz + iz)];
+        if (!cell) continue;
+        for (var c = 0; c < cell.length; c++) {
+          var m = cell[c]; if (m === n) continue;
+          var ddx = pos[m * 3] - x0, ddy = pos[m * 3 + 1] - y0, ddz = pos[m * 3 + 2] - z0;
+          var dd = ddx * ddx + ddy * ddy + ddz * ddz;
+          if (dd < d1) { d2 = d1; b2 = b1; d1 = dd; b1 = m; } else if (dd < d2) { d2 = dd; b2 = m; }
+        }
+      }
+      var pair = [[b1, d1], [b2, d2]];
+      for (var q = 0; q < 2; q++) {
+        var o = pair[q][0];
+        if (o < 0 || pair[q][1] > MAXD2) continue;
+        var ek = n < o ? n + '_' + o : o + '_' + n;
+        if (seen[ek]) continue;
+        seen[ek] = 1; edges.push(n, o); adj[n].push(o); adj[o].push(n);
+      }
+    }
+    var EDGE_VERTS = edges.length;
+    var lpos = new Float32Array(EDGE_VERTS * 3), lnrm = new Float32Array(EDGE_VERTS * 3);
+    var lfrom = new Float32Array(EDGE_VERTS * 3), lmisc = new Float32Array(EDGE_VERTS * 4);
+    var lenergy = new Float32Array(EDGE_VERTS);
+
+    /* ---------- the wide constellation behind (pixel units, own depth) ---------- */
+    var FIELD_MAX = 220;
+    var fpos = new Float32Array(FIELD_MAX * 3), fmisc = new Float32Array(FIELD_MAX * 4), fenergy = new Float32Array(FIELD_MAX);
+    var fnrm = new Float32Array(FIELD_MAX * 3), flines = null, flmisc = null, flnrm = null, flenergy = null;
+    var fieldCount = 0, fieldLineVerts = 0;
+
+    /* ---------- signals that travel the synapses ---------- */
+    var PULSES = opts.pulses || 34, TRAIL = 5;
+    var pulses = [];
+    var ppos = new Float32Array(PULSES * TRAIL * 3), pmisc = new Float32Array(PULSES * TRAIL * 4);
+    var pnrm = new Float32Array(PULSES * TRAIL * 3), penergy = new Float32Array(PULSES * TRAIL);
+    function newPulse(pl, anywhere) {
+      var a = (rnd() * NODES) | 0, tries = 0;
+      while (adj[a].length === 0 && tries++ < 20) a = (rnd() * NODES) | 0;
+      pl.a = a; pl.b = adj[a].length ? adj[a][(rnd() * adj[a].length) | 0] : a;
+      pl.t = anywhere ? rnd() : 0; pl.speed = 2.2 + rnd() * 2.6; pl.life = 8 + ((rnd() * 16) | 0);
+      pl.wait = anywhere ? rnd() * 2.5 : 0.2 + rnd() * 3.2; pl.hot = 0; pl.hist = [];
+    }
+    for (n = 0; n < PULSES; n++) { var pl0 = {}; newPulse(pl0, true); pulses.push(pl0); }
+
+    /* ---------- shaders ---------- */
+    var VS_HEAD = [
+      'attribute vec3 aPos; attribute vec3 aFrom; attribute vec3 aNrm; attribute vec4 aMisc; attribute float aEnergy;',
+      'uniform mat3 uRot; uniform vec2 uRes; uniform vec2 uCenter; uniform float uScale; uniform float uT;',
+      'uniform float uTime; uniform float uDpr; uniform float uPersp; uniform float uBreath; uniform float uFlat; uniform float uSize;',
+      'varying float vA; varying float vE; varying float vK;',
+      'vec2 place(out float persp) {',
+      '  float t = clamp(uT * 1.6 - aMisc.x * 0.6, 0.0, 1.0);',
+      '  float e = 1.0 - pow(1.0 - t, 3.0);',
+      '  vec3 n = uRot * aNrm;',
+      '  vec3 p = uRot * (aPos + aNrm * (sin(uTime * 0.9 + aMisc.w * 6.2832) * uBreath));',
+      '  persp = uPersp / (uPersp - p.z);',
+      '  vec2 tgt = p.xy * persp;',
+      '  vec2 d = tgt - aFrom.xy;',
+      '  vec2 q = aFrom.xy + d * e + vec2(-d.y, d.x) * sin(e * 3.14159) * 0.2 * (aMisc.w - 0.5);',
+      '  float dz = smoothstep(-0.95, 0.95, p.z);',
+      '  float rim = 1.0 - abs(n.z);',
+      '  float lit = mix(0.2, 1.0, dz) * (0.6 + 0.85 * rim * rim);',
+      '  vA = mix(lit, 0.75, uFlat) * aMisc.z * smoothstep(0.0, 0.22, uT * 1.6 - aMisc.x * 0.6 + 0.04);',
+      '  vE = aEnergy; vK = aMisc.z;',
+      '  vec2 px = uCenter + q * vec2(1.0, -1.0) * uScale;',
+      '  gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);',
+      '  return px;',
+      '}'
+    ].join('\n');
+    var VS_POINTS = VS_HEAD + '\nvoid main() { float persp; place(persp); gl_PointSize = max(1.0, aMisc.y * persp * uDpr * uSize * (1.0 + aEnergy * 0.55)); }';
+    var VS_LINES = VS_HEAD + '\nuniform float uLineIn;\nvoid main() { float persp; place(persp); vA *= uLineIn; }';
+    var FS_POINTS = [
+      'precision mediump float;',
+      'varying float vA; varying float vE; varying float vK;',
+      'uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uColE; uniform float uFade;',
+      'void main() {',
+      '  float d = length(gl_PointCoord - 0.5);',
+      '  float a = smoothstep(0.5, 0.14, d);',
+      '  vec3 col = mix(uColA, uColB, clamp(vA, 0.0, 1.0));',
+      '  col = mix(col, uColE, clamp(vE, 0.0, 1.0));',
+      '  float i = a * (vA + vE * 0.8 * vK) * uFade;',
+      '  gl_FragColor = vec4(col * i, i * 0.55);',
+      '}'
+    ].join('\n');
+    var FS_LINES = [
+      'precision mediump float;',
+      'varying float vA; varying float vE;',
+      'uniform vec3 uColA; uniform vec3 uColE; uniform float uFade; uniform float uLineA;',
+      'void main() {',
+      '  vec3 col = mix(uColA, uColE, clamp(vE, 0.0, 1.0));',
+      '  float i = (vA * uLineA + vE * 0.3) * uFade;',
+      '  gl_FragColor = vec4(col * i, i * 0.5);',
+      '}'
+    ].join('\n');
+
+    function compile(type, src) {
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { var log = gl.getShaderInfoLog(s); gl.deleteShader(s); throw new Error('shader: ' + log); }
+      return s;
+    }
+    function program(vs, fs) {
+      var p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      var names = ['aPos', 'aFrom', 'aNrm', 'aMisc', 'aEnergy'];
+      for (var i = 0; i < names.length; i++) gl.bindAttribLocation(p, i, names[i]);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
+      var u = {}, nu = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+      for (var j = 0; j < nu; j++) { var info = gl.getActiveUniform(p, j); u[info.name] = gl.getUniformLocation(p, info.name); }
+      return { p: p, u: u };
+    }
+    var progP, progL;
+    try { progP = program(VS_POINTS, FS_POINTS); progL = program(VS_LINES, FS_LINES); }
+    catch (err) { if (window.console) console.warn('CerebrobanQ 3D disabled:', err.message); return null; }
+
+    function buf(data, dynamic) {
+      var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return b;
+    }
+    function geom(P, F, N, M, E, dynE, dynP) {
+      return { pos: buf(P, dynP), from: buf(F, false), nrm: buf(N, false), misc: buf(M, false), energy: buf(E, dynE) };
+    }
+    function bind(g) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.pos); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.from); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.nrm); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.misc); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.energy); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 1, gl.FLOAT, false, 0, 0);
+    }
+
+    var gNodes = null, gLines = null, gPulse = null, gField = null, gFieldLines = null;
+    var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, scale = 100, built = false;
+
+    function measure() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, opts.maxDpr || 2);
+      var w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
+      if (w !== W || h !== H) { W = w; H = h; canvas.width = W; canvas.height = H; }
+      var a = opts.anchor ? opts.anchor.getBoundingClientRect() : r;
+      cx = (a.left + a.width / 2 - r.left) * dpr;
+      cy = (a.top + a.height / 2 - r.top + a.height * (typeof opts.offsetY === 'function' ? opts.offsetY() : (opts.offsetY || 0))) * dpr;
+      scale = (Math.min(a.width, a.height) / 2) * (opts.fit || 0.86) * dpr;
+      return r;
+    }
+
+    function buildField(r) {
+      /* one node per ~9,500 css px2, joined to near neighbours: the site's constellation, now with depth */
+      var area = r.width * r.height, want = Math.min(FIELD_MAX, Math.max(40, Math.round(area / 9500)));
+      var fr = makeRng(SEED + 77), i;
+      for (i = 0; i < want; i++) {
+        fpos[i * 3] = (fr() - 0.5) * r.width * 1.12;
+        fpos[i * 3 + 1] = (fr() - 0.5) * r.height * 1.12;
+        fpos[i * 3 + 2] = -620 + fr() * 760;
+        fnrm[i * 3] = 0; fnrm[i * 3 + 1] = 0; fnrm[i * 3 + 2] = 1;
+        fmisc[i * 4] = fr() * 0.5; fmisc[i * 4 + 1] = 2.2 + fr() * 2.2; fmisc[i * 4 + 2] = 0.3 + fr() * 0.5; fmisc[i * 4 + 3] = fr();
+      }
+      fieldCount = want;
+      var le = [], used = {};
+      for (i = 0; i < want; i++) {
+        var best = -1, bd = 1e12, best2 = -1, bd2 = 1e12;
+        for (var j = 0; j < want; j++) {
+          if (j === i) continue;
+          var dx = fpos[j * 3] - fpos[i * 3], dy = fpos[j * 3 + 1] - fpos[i * 3 + 1], dz = (fpos[j * 3 + 2] - fpos[i * 3 + 2]) * 0.4;
+          var d = dx * dx + dy * dy + dz * dz;
+          if (d < bd) { bd2 = bd; best2 = best; bd = d; best = j; } else if (d < bd2) { bd2 = d; best2 = j; }
+        }
+        var cand = [best, (fmisc[i * 4 + 3] > 0.45 ? best2 : -1)];
+        for (var k = 0; k < 2; k++) {
+          var o = cand[k]; if (o < 0) continue;
+          var ek = i < o ? i + '_' + o : o + '_' + i; if (used[ek]) continue; used[ek] = 1; le.push(i, o);
+        }
+      }
+      fieldLineVerts = le.length;
+      flines = new Float32Array(fieldLineVerts * 3); flmisc = new Float32Array(fieldLineVerts * 4);
+      flnrm = new Float32Array(fieldLineVerts * 3); flenergy = new Float32Array(fieldLineVerts);
+      for (i = 0; i < fieldLineVerts; i++) {
+        var s = le[i];
+        flines[i * 3] = fpos[s * 3]; flines[i * 3 + 1] = fpos[s * 3 + 1]; flines[i * 3 + 2] = fpos[s * 3 + 2];
+        flnrm[i * 3 + 2] = 1;
+        flmisc[i * 4] = fmisc[s * 4]; flmisc[i * 4 + 1] = 1; flmisc[i * 4 + 2] = fmisc[s * 4 + 2]; flmisc[i * 4 + 3] = fmisc[s * 4 + 3];
+      }
+      gField = geom(fpos.subarray(0, want * 3), fpos.subarray(0, want * 3), fnrm.subarray(0, want * 3), fmisc.subarray(0, want * 4), fenergy.subarray(0, want), true, false);
+      gFieldLines = geom(flines, flines, flnrm, flmisc, flenergy, false, false);
+    }
+
+    function build() {
+      var r = measure(), i;
+      /* nodes start scattered across the whole stage, where the old flat constellation was */
+      var sr = makeRng(SEED + 5), cssScale = scale / dpr, ccx = cx / dpr, ccy = cy / dpr;
+      for (i = 0; i < TOTAL; i++) {
+        from[i * 3] = (sr() * r.width * 1.1 - r.width * 0.05 - ccx) / cssScale;
+        from[i * 3 + 1] = -((sr() * r.height * 1.1 - r.height * 0.05) - ccy) / cssScale;
+        from[i * 3 + 2] = 0;
+      }
+      for (i = 0; i < EDGE_VERTS; i++) {
+        var s = edges[i];
+        lpos[i * 3] = pos[s * 3]; lpos[i * 3 + 1] = pos[s * 3 + 1]; lpos[i * 3 + 2] = pos[s * 3 + 2];
+        lnrm[i * 3] = nrm[s * 3]; lnrm[i * 3 + 1] = nrm[s * 3 + 1]; lnrm[i * 3 + 2] = nrm[s * 3 + 2];
+        lfrom[i * 3] = from[s * 3]; lfrom[i * 3 + 1] = from[s * 3 + 1]; lfrom[i * 3 + 2] = 0;
+        lmisc[i * 4] = misc[s * 4]; lmisc[i * 4 + 1] = 1; lmisc[i * 4 + 2] = 1; lmisc[i * 4 + 3] = misc[s * 4 + 3];
+      }
+      for (i = 0; i < PULSES * TRAIL; i++) { pmisc[i * 4] = 0; pmisc[i * 4 + 1] = 3.3 - (i % TRAIL) * 0.42; pmisc[i * 4 + 2] = 1; pmisc[i * 4 + 3] = 0.5; }
+      gNodes = geom(pos.subarray(0, TOTAL * 3), from.subarray(0, TOTAL * 3), nrm.subarray(0, TOTAL * 3), misc.subarray(0, TOTAL * 4), energy.subarray(0, TOTAL), true, false);
+      gLines = geom(lpos, lfrom, lnrm, lmisc, lenergy, true, false);
+      gPulse = geom(ppos, ppos, pnrm, pmisc, penergy, true, true);
+      buildField(r);
+      built = true;
+    }
+
+    /* ---------- state ---------- */
+    var state = {
+      playing: true, t0: 0, intro: opts.skipIntro ? 1 : 0, time: 0, last: 0,
+      yaw: opts.yaw == null ? -1.12 : opts.yaw, yaw0: opts.yaw == null ? -1.12 : opts.yaw, pitch: opts.pitch == null ? -0.2 : opts.pitch,
+      spin: opts.spin == null ? 0.2 : opts.spin, sway: opts.sway == null ? 0.72 : opts.sway,
+      tx: 0, ty: 0, px: 0, py: 0, fade: 1, raf: 0, visible: true, burst: 0, burstCol: null, lost: false, lite: false, frames: 0, slow: 0,
+      gframes: 0, gslow: 0, gaveUp: false, noGuard: opts.slowGuard === false
+    };
+    var COL_A = [0.22, 0.31, 0.92], COL_B = [0.56, 0.66, 1.0], COL_E = [0.88, 0.92, 1.0], COL_OK = [0.243, 0.812, 0.557];
+    var rot = new Float32Array(9), ident = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+
+    function setRot(yaw, pitch, out) {
+      var cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      /* R = Rx(pitch) * Ry(yaw), column-major */
+      out[0] = cyw; out[1] = sp * syw; out[2] = -cp * syw;
+      out[3] = 0; out[4] = cp; out[5] = sp;
+      out[6] = syw; out[7] = -sp * cyw; out[8] = cp * cyw;
+    }
+    function uniforms(pr, R, ctrX, ctrY, sc, T, persp, breath, flat, fade, size) {
+      var u = pr.u;
+      gl.uniform1f(u.uSize, size == null ? 1 : size);
+      gl.uniformMatrix3fv(u.uRot, false, R);
+      gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uCenter, ctrX, ctrY);
+      gl.uniform1f(u.uScale, sc); gl.uniform1f(u.uT, T); gl.uniform1f(u.uTime, state.time);
+      gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uPersp, persp); gl.uniform1f(u.uBreath, breath);
+      gl.uniform1f(u.uFlat, flat); gl.uniform1f(u.uFade, fade);
+      gl.uniform3fv(u.uColA, COL_A);
+      if (u.uColB) gl.uniform3fv(u.uColB, COL_B);
+      gl.uniform3fv(u.uColE, state.burstCol || COL_E);
+    }
+
+    function stepPulses(dt) {
+      var i, j;
+      for (i = 0; i < TOTAL; i++) if (energy[i] > 0.002) energy[i] *= Math.pow(0.012, dt); else energy[i] = 0;
+      if (state.burst > 0) {
+        /* a wave from front to back: used when the page wants the brain to answer something */
+        var front = 1.1 - state.burst * 2.3;
+        for (i = 0; i < NODES; i++) { var z = pos[i * 3 + 2]; if (Math.abs(z - front) < 0.09) energy[i] = Math.max(energy[i], 0.85); }
+        state.burst += dt * 0.55; if (state.burst > 1) { state.burst = 0; state.burstEnd = state.time + 1.3; }
+      }
+      if (state.burstCol && state.burst === 0 && state.time > (state.burstEnd || 0)) state.burstCol = null;
+      for (i = 0; i < PULSES; i++) {
+        var pl = pulses[i];
+        if (pl.wait > 0) { pl.wait -= dt; pl.hot = 0; }
+        else {
+          pl.hot = 1; pl.t += dt * pl.speed;
+          while (pl.t >= 1) {
+            pl.t -= 1; energy[pl.b] = 0.75; pl.life--;
+            var nb = adj[pl.b];
+            if (pl.life <= 0 || nb.length === 0) { newPulse(pl, false); break; }
+            var nx = nb[(rnd() * nb.length) | 0]; if (nx === pl.a && nb.length > 1) nx = nb[(rnd() * nb.length) | 0];
+            pl.a = pl.b; pl.b = nx;
+          }
+        }
+        var ax = pos[pl.a * 3], ay = pos[pl.a * 3 + 1], az = pos[pl.a * 3 + 2];
+        var bx = pos[pl.b * 3], by = pos[pl.b * 3 + 1], bz = pos[pl.b * 3 + 2];
+        var hx = ax + (bx - ax) * pl.t, hy = ay + (by - ay) * pl.t, hz = az + (bz - az) * pl.t;
+        pl.hist.unshift(hx, hy, hz); if (pl.hist.length > TRAIL * 6) pl.hist.length = TRAIL * 6;
+        for (j = 0; j < TRAIL; j++) {
+          var o = (i * TRAIL + j) * 3, h = Math.min(pl.hist.length - 3, j * 6);
+          ppos[o] = pl.hist[h]; ppos[o + 1] = pl.hist[h + 1]; ppos[o + 2] = pl.hist[h + 2];
+          var na = pl.a * 3; pnrm[o] = nrm[na]; pnrm[o + 1] = nrm[na + 1]; pnrm[o + 2] = nrm[na + 2];
+          penergy[i * TRAIL + j] = pl.hot ? (1 - j / TRAIL) * 0.9 : 0;
+          pmisc[(i * TRAIL + j) * 4 + 2] = pl.hot ? 1 : 0;
+        }
+      }
+      for (i = 0; i < EDGE_VERTS; i++) lenergy[i] = energy[edges[i]];
+      for (i = 0; i < fieldCount; i++) fenergy[i] = 0.18 + 0.18 * Math.sin(state.time * 0.7 + fmisc[i * 4 + 3] * 40);
+    }
+
+    function draw() {
+      if (!built || state.lost) return;
+      gl.viewport(0, 0, W, H);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      var T = state.intro, fade = state.fade;
+      var fieldIn = Math.min(1, T * 2.2);
+
+      /* the constellation field: pixel units, gentle parallax */
+      setRot(state.px * 0.035, state.py * 0.03, rot);
+      gl.useProgram(progL.p); uniforms(progL, rot, W / 2, H / 2 + state.scrollShift * 0.35 * dpr, dpr, 1, 1500, 0, 1, fade * fieldIn);
+      gl.uniform1f(progL.u.uLineIn, 1); gl.uniform1f(progL.u.uLineA, 0.2);
+      bind(gFieldLines); gl.drawArrays(gl.LINES, 0, fieldLineVerts);
+      gl.useProgram(progP.p); uniforms(progP, rot, W / 2, H / 2 + state.scrollShift * 0.35 * dpr, dpr, 1, 1500, 0, 1, fade * fieldIn);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gField.energy); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fenergy.subarray(0, fieldCount));
+      bind(gField); gl.drawArrays(gl.POINTS, 0, fieldCount);
+
+      /* the brain */
+      setRot(state.yaw + state.px * 0.3, state.pitch + state.py * 0.2, rot);
+      var by = cy + state.scrollShift * 0.12 * dpr, sc = scale * (1 + state.scrollZoom * 0.06);
+      gl.useProgram(progL.p); uniforms(progL, rot, cx, by, sc, T, PERSP, 0.007, 0, fade);
+      gl.uniform1f(progL.u.uLineIn, Math.max(0, Math.min(1, (T - 0.62) / 0.38))); gl.uniform1f(progL.u.uLineA, 0.4);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gLines.energy); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lenergy);
+      bind(gLines); gl.drawArrays(gl.LINES, 0, EDGE_VERTS);
+
+      var sf = Math.max(0.55, Math.min(1.2, scale / dpr / 250));
+      gl.useProgram(progP.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gNodes.energy); gl.bufferSubData(gl.ARRAY_BUFFER, 0, energy.subarray(0, TOTAL));
+      bind(gNodes);
+      if (HALO > 0 && !state.lite) { uniforms(progP, rot, cx, by, sc, T, PERSP, 0.007, 0, fade * HALO, sf * 4.2); gl.drawArrays(gl.POINTS, 0, NODES); }
+      uniforms(progP, rot, cx, by, sc, T, PERSP, 0.007, 0, fade, sf);
+      gl.drawArrays(gl.POINTS, 0, state.lite ? NODES : TOTAL);
+
+      if (T >= 0.999) {
+        uniforms(progP, rot, cx, by, sc, 1, PERSP, 0, 0, fade, sf);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gPulse.pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ppos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gPulse.energy); gl.bufferSubData(gl.ARRAY_BUFFER, 0, penergy);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gPulse.misc); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pmisc);
+        bind(gPulse); gl.drawArrays(gl.POINTS, 0, PULSES * TRAIL);
+      }
+    }
+
+    state.scrollShift = 0; state.scrollZoom = 0;
+    function frame(now) {
+      state.raf = 0;
+      if (!state.playing || !state.visible || state.lost) return;
+      if (!state.last) state.last = now;
+      var raw = (now - state.last) / 1000, dt = Math.min(0.05, raw); state.last = now;
+      /* a device that draws this far too slowly (no graphics chip, a virtual desktop) gets one still frame, not a page
+         that stutters: eight of twelve frames slower than a tenth of a second ends the loop */
+      if (!state.noGuard && raw > 0) {
+        state.gframes++; if (raw > 0.1) state.gslow++;
+        if (state.gframes >= 12) {
+          if (state.gslow >= 8) { giveUp(); return; }
+          state.gframes = 0; state.gslow = 0;
+        }
+      }
+      /* a device that cannot keep up gets the lighter drawing: nodes and synapses only */
+      if (state.intro >= 1 && !state.lite) {
+        state.frames++; if (raw > 0.045) state.slow++;
+        if (state.frames >= 120) { if (state.slow > 70) state.lite = true; state.frames = 0; state.slow = 0; }
+      }
+      state.time += dt;
+      if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / (opts.introSeconds || 2.6));
+      state.yaw = state.sway ? state.yaw0 + Math.sin(state.time * state.spin) * state.sway : state.yaw + dt * state.spin;
+      state.px += (state.tx - state.px) * Math.min(1, dt * 3.2);
+      state.py += (state.ty - state.py) * Math.min(1, dt * 3.2);
+      if (opts.onFrame) opts.onFrame(state);
+      if (state.intro >= 1) stepPulses(dt);
+      draw();
+      state.raf = requestAnimationFrame(frame);
+    }
+    function tick(dt) {
+      state.time += dt;
+      if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / (opts.introSeconds || 2.6));
+      state.yaw = state.sway ? state.yaw0 + Math.sin(state.time * state.spin) * state.sway : state.yaw + dt * state.spin;
+      state.px += (state.tx - state.px) * Math.min(1, dt * 3.2);
+      state.py += (state.ty - state.py) * Math.min(1, dt * 3.2);
+      if (state.intro >= 1) stepPulses(dt);
+    }
+    function kick() { if (!state.raf && state.playing && state.visible && !state.lost) { state.last = 0; state.gframes = 0; state.gslow = 0; state.raf = requestAnimationFrame(frame); } }
+    function giveUp() {
+      state.playing = false; state.gaveUp = true; state.intro = 1; if (state.time < 3) state.time = 3;
+      stepPulses(0.016); draw();
+      if (opts.onSlow) { try { opts.onSlow(); } catch (e) {} }
+    }
+
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); state.lost = true; }, false);
+    canvas.addEventListener('webglcontextrestored', function () { state.lost = false; built = false; api.failed = true; }, false);
+
+    var api = {
+      nodes: NODES, edges: EDGE_VERTS / 2, failed: false,
+      started: false,
+      start: function () { if (!built) build(); api.started = true; kick(); },
+      resize: function () { if (!built) return; measure(); if (!state.raf) draw(); },
+      setPlaying: function (on) { if (on && state.gaveUp) return; state.playing = !!on; if (on) kick(); else if (built) { draw(); } },
+      /* the visitor asked for motion on a device that could not keep up: play anyway and stop judging the pace */
+      allowSlow: function () { state.noGuard = true; state.gaveUp = false; },
+      setVisible: function (on) { state.visible = !!on; if (on) kick(); },
+      still: function () { if (!built) build(); state.intro = 1; state.time = 3; stepPulses(0.016); draw(); },
+      point: function (nx, ny) { state.tx = nx; state.ty = ny; },
+      scroll: function (shiftPx, zoom, fade) { state.scrollShift = shiftPx; state.scrollZoom = zoom; state.fade = fade; if (!state.raf && built) draw(); },
+      burst: function (ok) { state.burstCol = ok ? COL_OK : null; state.burst = 0.001; state.burstEnd = state.time + 9; },
+      state: state, tick: function (dt, n) { if (!built) build(); for (var i = 0; i < (n || 1); i++) tick(dt); draw(); },
+      destroy: function () { state.playing = false; if (state.raf) cancelAnimationFrame(state.raf); var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    };
+    return api;
+  }
+
+  /* Behaviour for the 2027 landing on cerebrobanq.com. Classic JS, string concatenation only.
+     It draws the hero, plays the small demos and adds pointer depth. It does not own the sign-in card:
+     tabs, messages, the code box, plan buttons and the question count stay with the app module. */
+  function initLanding(gate) {
+    var doc = gate.ownerDocument, win = doc.defaultView;
+    var page = gate.querySelector('.lx-page');
+    if (!page || gate.classList.contains('hide')) return null;
+    var off = [], observers = [], timers = [], dead = false;
+    function on(el, ev, fn, o) { if (!el) return; el.addEventListener(ev, fn, o || false); off.push(function () { el.removeEventListener(ev, fn, o || false); }); }
+    function later(fn, ms) { var t = win.setTimeout(fn, ms); timers.push(t); return t; }
+    function $(sel) { return gate.querySelector(sel); }
+    function $$(sel) { return Array.prototype.slice.call(gate.querySelectorAll(sel)); }
+    function gateLive() { return !dead && page.isConnected && !gate.classList.contains('hide'); }
+
+    var mqReduce = win.matchMedia('(prefers-reduced-motion: reduce)');
+    var fine = win.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    /* the visitor's own choice on the pause button outlives the visit; null means follow the device setting */
+    var userMotion = null;
+    try { var saved = win.localStorage.getItem('qbank.motion'); if (saved === 'on') userMotion = true; if (saved === 'off') userMotion = false; } catch (e) {}
+    var autoStill = false;                        /* the 3D proved too slow on this device: rest until the visitor asks for motion */
+    function motionOn() { return userMotion === null ? !mqReduce.matches && !autoStill : userMotion; }
+
+    /* ---------- the 3D stage ---------- */
+    var hero = $('.lx-hero'), stage = $('[data-lx-stage]'), wrap = $('[data-lx-stagewrap]'), anchor = $('[data-lx-anchor]');
+    var scene = null, inView = true;
+    function bankSize() {
+      var q = doc.getElementById('qcount'), n = q ? parseInt(q.textContent.replace(/[^0-9]/g, ''), 10) : 0;
+      return n && n >= 500 ? Math.min(6000, n) : 2800;
+    }
+    function heroScroll() {
+      if (!scene || !hero) return;
+      var r = hero.getBoundingClientRect(), gone = Math.max(0, -r.top), p = Math.min(1, gone / Math.max(1, r.height));
+      scene.scroll(gone, p, 1 - p * 0.85);
+    }
+    function syncScene() {
+      if (!scene) return;
+      scene.setVisible(inView && gateLive() && !doc.hidden);
+      if (motionOn()) { scene.start(); scene.setPlaying(true); }
+      else { if (!scene.started) scene.still(); scene.setPlaying(false); }
+    }
+    function startScene() {
+      if (scene || !stage || !gateLive() || typeof createBrainScene !== 'function') return;
+      var small = win.innerWidth < 700;
+      try {
+        scene = createBrainScene(stage, { anchor: anchor, nodes: bankSize(), dust: small ? 1500 : 3400, pulses: small ? 22 : 34, fit: 0.86, maxDpr: 2,
+          slowGuard: userMotion !== true, onSlow: function () { autoStill = true; applyMotion(); },
+          offsetY: function () { return win.innerWidth > 980 ? -0.06 : 0; } });
+      } catch (e) { scene = null; }
+      if (!scene) return;                                   /* no WebGL: the logo stays in the ring */
+      gate.classList.add('lx-3d');
+      if ('ResizeObserver' in win) { var ro = new win.ResizeObserver(function () { if (scene) scene.resize(); }); ro.observe(hero); observers.push(ro); }
+      on(win, 'resize', function () { if (scene) scene.resize(); });
+      on(win, 'scroll', heroScroll, { passive: true });
+      on(doc, 'visibilitychange', syncScene);
+      /* stop drawing when the browser stops rendering the stage; IntersectionObserver where that event is missing */
+      if (wrap && 'oncontentvisibilityautostatechange' in wrap) {
+        on(wrap, 'contentvisibilityautostatechange', function (e) { inView = !e.skipped; if (scene) scene.setVisible(inView && gateLive() && !doc.hidden); });
+      } else if ('IntersectionObserver' in win) {
+        var io = new win.IntersectionObserver(function (es) { inView = es[0].isIntersecting; if (scene) scene.setVisible(inView && gateLive() && !doc.hidden); }, { rootMargin: '200px' });
+        io.observe(hero); observers.push(io);
+      }
+      if (fine) {
+        on(hero, 'pointermove', function (e) {
+          if (!scene) return;
+          var r = hero.getBoundingClientRect();
+          scene.point(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
+        });
+        on(hero, 'pointerleave', function () { if (scene) scene.point(0, 0); });
+      }
+      syncScene(); heroScroll();
+    }
+    /* Someone who is already signed in sees this page for a moment before the bank opens. Building the
+       stage for that moment would only slow the bank down, so wait and see whether the gate is still up. */
+    function likelySignedIn() {
+      try {
+        var ref = String((win.SB_CONFIG && win.SB_CONFIG.url) || '').replace(/^https?:\/\//, '').split('.')[0];
+        return !!(ref && win.localStorage.getItem('sb-' + ref + '-auth-token'));
+      } catch (e) { return false; }
+    }
+    if (likelySignedIn() || doc.getElementById('payResult')) later(startScene, 1600);
+    else win.requestAnimationFrame(function () { later(startScene, 0); });        /* after the first paint, never before it */
+
+    /* ---------- pause / play: one control for everything that moves by itself ---------- */
+    var motionBtn = $('[data-lx-motion]'), motionLabel = $('[data-lx-motion-label]');
+    var logo = createLogo3d($('[data-logo3d]'), false);
+    function applyMotion() {
+      var onNow = motionOn(), label = onNow ? 'Pause motion' : 'Play motion';
+      logo.set(onNow);
+      gate.classList.toggle('lx-still', !onNow);
+      if (motionLabel) motionLabel.textContent = label;
+      if (motionBtn) motionBtn.setAttribute('aria-label', label);
+      syncScene();
+      if (!onNow) $$('[data-lx-tilt]').forEach(function (el) { el.style.transform = ''; el.classList.remove('lx-tilting'); });
+    }
+    on(motionBtn, 'click', function () {
+      userMotion = !motionOn();
+      if (userMotion && scene && scene.allowSlow) scene.allowSlow();
+      try { win.localStorage.setItem('qbank.motion', userMotion ? 'on' : 'off'); } catch (e) {}
+      applyMotion();
+    });
+    if (mqReduce.addEventListener) on(mqReduce, 'change', applyMotion);
+    applyMotion();
+
+    /* ---------- sign-in tabs: arrow keys move between them; the app module does the switching ---------- */
+    var tabBar = $('.gtabs'), tabs = $$('.gtab');
+    function syncTabs() { tabs.forEach(function (t) { t.tabIndex = t.classList.contains('on') ? 0 : -1; }); }
+    on(tabBar, 'keydown', function (e) {
+      var i = tabs.indexOf(doc.activeElement); if (i < 0) return;
+      var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault(); n = (n + tabs.length) % tabs.length;
+      tabs[n].click(); tabs[n].focus();
+    });
+    if (tabBar && 'MutationObserver' in win) {
+      var tabMO = new win.MutationObserver(syncTabs);
+      tabMO.observe(tabBar, { attributes: true, attributeFilter: ['class'], subtree: true }); observers.push(tabMO);
+      syncTabs();
+    }
+
+    /* ---------- the hero numbers count up once. They roll in an overlay drawn from an attribute and the text
+       itself is never written, so the live question count the app module puts into #qcount always wins;
+       if it arrives while the number is rolling, the roll simply heads for the new figure. ---------- */
+    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function parse(el) { var m = /^(\d[\d,]*)(\D*)$/.exec(el.textContent.replace(/^\s+|\s+$/g, '')); return m ? { n: parseInt(m[1].replace(/,/g, ''), 10), tail: m[2] } : null; }
+    function countUp() {
+      if (!motionOn()) return;
+      var items = $$('[data-lx-stats] b').map(function (el) { var v = parse(el); return v && v.n >= 10 ? { el: el } : null; }).filter(Boolean);
+      if (!items.length) return;
+      var t0 = 0, dur = 1400, done = false;
+      function finish() { if (done) return; done = true; items.forEach(function (it) { it.el.removeAttribute('data-lx-roll'); }); }
+      function step(now) {
+        if (done) return;
+        if (!t0) t0 = now;
+        var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+        if (k >= 1 || dead || !motionOn() || doc.hidden) { finish(); return; }
+        items.forEach(function (it) { var v = parse(it.el); if (v) it.el.setAttribute('data-lx-roll', fmt(v.n * e)); });
+        win.requestAnimationFrame(step);
+      }
+      items.forEach(function (it) { it.el.setAttribute('data-lx-roll', '0'); });
+      later(function () { win.requestAnimationFrame(step); }, 380);
+      later(finish, 380 + dur + 600);                              /* a hidden tab never gets a frame: show the truth anyway */
+    }
+
+    /* ---------- "What's inside": each cell plays its small demo once, and again on a tap or hover ---------- */
+    var statsEl = $('[data-lx-stats]');
+    function play(cell) {
+      if (!motionOn()) return;
+      var now = Date.now(); if (cell._lxT && now - cell._lxT < 2600) return; cell._lxT = now;
+      cell.classList.remove('lx-play'); void cell.offsetWidth; cell.classList.add('lx-play');
+      if (scene && cell.classList.contains('lx-c-worked')) later(function () { if (scene && motionOn()) scene.burst(true); }, 380);
+    }
+    if ('IntersectionObserver' in win) {
+      var cellIO = new win.IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) return; if (e.target === statsEl) countUp(); else play(e.target); cellIO.unobserve(e.target); });
+      }, { threshold: 0.35 });
+      $$('[data-lx-demo],[data-lx-play]').forEach(function (c) { cellIO.observe(c); });
+      if (statsEl) cellIO.observe(statsEl);
+      observers.push(cellIO);
+    }
+    $$('[data-lx-demo]').forEach(function (c) {
+      on(c, 'click', function () { play(c); });
+      if (fine) on(c, 'pointerenter', function () { play(c); });
+    });
+
+    /* ---------- pointer depth: card tilt and the light that follows the cursor ---------- */
+    if (fine) {
+      $$('[data-lx-tilt]').forEach(function (el) {
+        var raf = 0, last = null, own = el.classList.contains('gatebox'), max = own ? 3 : 9;
+        on(el, 'pointermove', function (e) {
+          last = e; if (raf) return;
+          raf = win.requestAnimationFrame(function () {
+            raf = 0;
+            var r = el.getBoundingClientRect(), x = (last.clientX - r.left) / r.width, y = (last.clientY - r.top) / r.height;
+            el.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+            /* never tilt a card someone is typing in */
+            if (!motionOn() || el.contains(doc.activeElement)) { el.style.transform = ''; el.classList.remove('lx-tilting'); return; }
+            el.classList.add('lx-tilting');
+            el.style.transform = (own ? 'perspective(1300px) ' : '') + 'rotateX(' + ((0.5 - y) * max).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * max).toFixed(2) + 'deg)';
+          });
+        });
+        on(el, 'pointerleave', function () { el.style.transform = ''; el.classList.remove('lx-tilting'); });
+        on(el, 'focusin', function () { el.style.transform = ''; el.classList.remove('lx-tilting'); });
+      });
+      on($('.lx-bento'), 'pointermove', function (e) {
+        var c = e.target.closest ? e.target.closest('.lx-cell') : null; if (!c) return;
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px'); c.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+      });
+    }
+
+    /* ---------- the gate goes away the moment someone is signed in, or is replaced by a notice:
+       stop everything then, and give the graphics memory back ---------- */
+    function teardown() {
+      if (dead) return; dead = true;
+      off.forEach(function (f) { f(); }); off = [];
+      observers.forEach(function (o) { try { o.disconnect(); } catch (e) {} }); observers = [];
+      timers.forEach(function (t) { win.clearTimeout(t); }); timers = [];
+      $$('[data-lx-roll]').forEach(function (el) { el.removeAttribute('data-lx-roll'); });
+      logo.destroy();
+      if (scene) { try { scene.destroy(); } catch (e) {} scene = null; }
+      gate.classList.remove('lx-3d'); gate.classList.remove('lx-still');
+    }
+    if ('MutationObserver' in win) {
+      var gateMO = new win.MutationObserver(function () { if (!page.isConnected || gate.classList.contains('hide')) { gateMO.disconnect(); teardown(); } });
+      gateMO.observe(gate, { attributes: true, attributeFilter: ['class'], childList: true });
+    }
+    return teardown;
+  }
+
+  try {
+    var gate = document.getElementById('gate');
+    if (gate && !gate.classList.contains('hide')) initLanding(gate);
+  } catch (e) { /* the page works without any of this */ }
 })();
 </script>
 
