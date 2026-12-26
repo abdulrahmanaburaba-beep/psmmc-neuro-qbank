@@ -1,0 +1,54 @@
+/* CerebrobanQ store app: only what differs from the website */
+html.cbq-app{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+ -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.cbq-app body{overscroll-behavior-y:none}
+#cbqSat{position:fixed;left:0;right:0;top:0;height:var(--sat);z-index:10001;background:var(--bg);pointer-events:none}
+html:has(#gate:not(.hide)) #cbqSat{background:#0A0E16}
+html[data-theme="light"]:has(#gate:not(.hide)) #cbqSat{background:#F5F7FA}
+html.cbq-app #app header{padding-top:calc(12px + var(--sat))}
+html.cbq-app .wrap{padding-bottom:calc(84px + var(--sab))}
+html.cbq-app .polwrap{padding-top:calc(16px + var(--sat));padding-bottom:calc(16px + var(--sab))}
+html.cbq-app body>div[style*="position: fixed"][style*="inset: 0px"]{padding-top:calc(20px + var(--sat))!important;padding-bottom:calc(20px + var(--sab))!important}
+html.cbq-app .lib-scroll{top:var(--sat)}
+/* fields below 16px make iPhone zoom the page when tapped */
+@media (max-width:760px){html.cbq-app input:not([type=checkbox]):not([type=radio]),html.cbq-app select,html.cbq-app textarea{font-size:16px!important}}
+html.cbq-app button,html.cbq-app .tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kbhint{display:none!important}
+
+#gate .ap-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+ max-width:440px;margin:0 auto;padding:calc(28px + var(--sat)) 22px calc(24px + var(--sab))}
+#gate .ap-brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#gate .ap-brand .g-logo3d{width:104px;height:104px}
+#gate .ap-brand b{font-size:27px;letter-spacing:-.02em;color:var(--head)}
+#gate .ap-brand span:last-child{color:var(--dim);font-size:14.5px}
+#gate .ap-page .gatebox{padding-top:22px}
+#gate .ap-page .gpanel{padding-top:0}
+#gate .ap-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:13.5px}
+#gate .ap-links a{display:inline-flex;align-items:center;min-height:44px}
+#gate .ap-note{max-width:36ch;margin:0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--faint)}
+.ap-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ap-h{margin:0 0 4px;font-size:14px}
+.ap-p{margin:0 0 11px;font-size:12.5px;line-height:1.55;color:var(--dim)}
+.ap-msg{margin-top:9px;font-size:12.5px;min-height:1.2em}
+#apDelete .ap-danger{color:var(--bad);border-color:var(--bad)}
+#apDelete .ap-danger.solid{background:var(--bad);color:#fff}
+/* a tapped tab must not keep the mouse-over fill */
+html.cbq-app .tabs button:hover,html.cbq-app .tabs button:focus,html.cbq-app .tabs button:active{background:none!important}
+#apStore{position:fixed;inset:0;z-index:69;overflow:auto;background:rgba(5,8,14,.72);display:flex;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab));-webkit-overflow-scrolling:touch}
+#apStore .as-card{position:relative;width:100%;max-width:440px;margin:auto;padding:24px 20px 20px;border-radius:18px;background:var(--panel,var(--bg));border:1px solid var(--line);color:var(--ink)}
+#apStore h2{margin:0 44px 8px 0;font-size:22px;letter-spacing:-.01em;color:var(--head,var(--ink))}
+#apStore .as-x{position:absolute;top:12px;right:10px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--dim)}
+#apStore .as-lede{margin:0 0 16px;font-size:14.5px;line-height:1.55;color:var(--dim)}
+#apStore .as-lede b,#apStore .as-for b{color:var(--ink);overflow-wrap:anywhere}
+#apStore .as-for{margin:0 0 12px;font-size:14px;color:var(--dim)}
+#apStore label{display:block;margin:0 0 6px;font-size:13px;color:var(--dim)}
+#apStore input{width:100%;margin:0 0 14px}
+#apStore .as-plans{display:grid;gap:10px}
+#apStore .as-plan{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 16px;border-radius:12px;border:1px solid var(--accent);background:none;color:var(--ink);font-size:16px;text-align:left}
+#apStore .as-plan b{font-size:16.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#apStore .as-msg{margin:14px 0 0}
+#apStore .as-msg.hide{display:none}
+#apStore .as-fine{margin:14px 0 0;font-size:12.5px;line-height:1.55;color:var(--dim)}
+#apStore .as-mail{margin:0 0 12px;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+#apStore .as-go,#apStore .as-back,#apStore .as-ok,#apStore .as-restore,#apStore .as-again{width:100%;min-height:48px;margin-top:12px}
+#gate .gpanel .ap-plans{width:100%;margin-top:12px;min-height:46px}

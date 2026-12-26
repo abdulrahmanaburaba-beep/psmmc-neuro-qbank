@@ -1,0 +1,36 @@
+name: Send website changes to the app
+
+# The iPhone and Android apps show this website's own page. Whenever index.html changes, this job
+# rebuilds the app's version of it; installed apps fetch it quietly and use it from their next launch.
+# If the site changed in a way the converter does not know, the job goes red, nothing is published,
+# and the apps keep the version they have. Questions, Library and accounts are not part of this: they
+# always come live from the one database.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/app/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: app-page
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/app/publish_page.py .
+      - name: Commit if the page changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name  'app-page'
+          git config user.email 'app-page@users.noreply.github.com'
+          git add app
+          git diff --cached --quiet && exit 0
+          git commit -m 'App page'
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

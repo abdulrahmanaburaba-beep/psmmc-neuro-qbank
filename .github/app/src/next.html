@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{background:#0A0E16}</style></head><body><script>
+/* Opens the page fetched from cerebrobanq.com on an earlier launch. Anything unexpected goes back to the packed page.
+   A page that fails to start three times is dropped (see the first lines of index.html). */
+(function () {
+  function home() { try { localStorage.removeItem('cbq.page'); } catch (e) {} location.replace('./index.html'); }
+  try {
+    var m = JSON.parse(localStorage.getItem('cbq.page')); m.tries = (m.tries || 0) + 1; localStorage.setItem('cbq.page', JSON.stringify(m));
+    var q = indexedDB.open('cbq-page', 1);
+    q.onupgradeneeded = function () { q.result.createObjectStore('p'); };
+    q.onerror = home;
+    q.onsuccess = function () {
+      try {
+        var r = q.result.transaction('p').objectStore('p').get('html');
+        r.onerror = home;
+        r.onsuccess = function () {
+          var h = r.result; q.result.close();
+          if (!h || h.indexOf('v:' + m.v + ',') < 0) { home(); return; }
+          document.open(); document.write(h); document.close();
+        };
+      } catch (e) { home(); }
+    };
+  } catch (e) { home(); }
+})();
+</script></body></html>
