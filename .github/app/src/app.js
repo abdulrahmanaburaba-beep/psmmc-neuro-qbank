@@ -48,8 +48,8 @@
     var app = $('#app');
     if (app && !app.classList.contains('hide')) {
       if (window.cbqLibraryUp && window.cbqLibraryUp()) return true;
-      var on = $('.tabs button.on'), home = $('.tabs button[data-tab="practice"]');
-      if (home && on !== home) { home.click(); return true; }
+      var front = $('#viewHome');                                  /* then the welcome page, then out */
+      if (window.cbqHome && front && front.classList.contains('hide') && window.cbqHome()) return true;
     }
     return false;
   }
@@ -66,13 +66,64 @@
     if (dy < -10 || dx > 40) pullY = null; else if (dy > 70) { pullY = null; if (window.cbqFilters) window.cbqFilters(true); }
   }, { passive: true });
 
+  /* ---- the menu at the bottom, where the thumb is ----
+     It presses the page's own tabs, so there is one way of changing screen, not two. Theme and
+     sign out move to My progress; anything beyond these five (a consultant's Cohort) stays at the top. */
+  var I = { practice: '<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9l1.6 1.6L12.5 7.6M8 16h8M15 10h1"/>', library: '<path d="M12 6.2C10 4.6 7.2 4.2 4 4.6v13.6c3.2-.4 6 0 8 1.6 2-1.6 4.8-2 8-1.6V4.6c-3.2-.4-6 0-8 1.6zM12 6.2v13.6"/>',
+    exam: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.8h5"/>', osce: '<path d="M6 3.5v5a4 4 0 0 0 8 0v-5M10 12.5v2.2a4.8 4.8 0 0 0 9.6 0v-1.4"/><circle cx="19.6" cy="11" r="2.1"/>', progress: '<path d="M4 20h16M7 16.5v-4M12 16.5v-9M17 16.5v-6"/>' };
+  var MENU = [['practice', 'Practice', '.tabs [data-tab="practice"]'], ['library', 'Library', '#tabLibrary'], ['exam', 'Exam', '.tabs [data-tab="exam"]'], ['osce', 'OSCE', '#tabOsce'], ['progress', 'Progress', '.tabs [data-tab="progress"]']];
+  function bottomMenu() {
+    var bar = $('.tabs'), app = $('#app'); if (!bar || !app || $('#apNav')) return;
+    var nav = doc.createElement('nav'); nav.id = 'apNav'; nav.setAttribute('aria-label', 'Main menu');
+    nav.innerHTML = '<div>' + MENU.map(function (m) { return '<button type="button" data-ap-go="' + m[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + I[m[0]] + '</svg><span>' + m[1] + '</span></button>'; }).join('') + '</div>';
+    doc.body.appendChild(nav);
+    function sync() {
+      var extra = 0;
+      MENU.forEach(function (m) {
+        var from = $(m[2]), b = $('[data-ap-go="' + m[0] + '"]', nav); if (from && !from.hasAttribute('data-ap')) from.setAttribute('data-ap', '');
+        var on = !!from && from.classList.contains('on');
+        b.hidden = !from || from.classList.contains('hide'); b.classList.toggle('on', on); b.classList.toggle('has-alert', !!from && from.classList.contains('has-alert'));
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      });
+      Array.prototype.forEach.call(bar.children, function (c) { if (c.tagName === 'BUTTON' && !c.hasAttribute('data-ap') && !c.classList.contains('hide')) extra++; });
+      var was = html.className; html.classList.toggle('ap-nav', !app.classList.contains('hide')); html.classList.toggle('ap-few', !extra);
+      if (html.className !== was) window.dispatchEvent(new Event('resize'));       /* the page measures its header again */
+    }
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ap-go]'); if (!b) return;
+      var m = MENU.filter(function (x) { return x[0] === b.getAttribute('data-ap-go'); })[0], from = $(m[2]); if (!from) return;
+      if (b.classList.contains('on')) {                                            /* a second tap: back to the top of that part */
+        if (m[0] === 'library' && window.cbqLibraryUp) { while (window.cbqLibraryUp()) { /* up to the front page */ } }
+        window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      }
+      from.click(); window.scrollTo(0, 0);
+    });
+    new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['class'] });
+    /* out of the way while the keyboard is up */
+    function field(t) { return t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]),textarea'); }
+    doc.addEventListener('focusin', function (e) { if (field(e.target)) html.classList.add('ap-kb'); });
+    doc.addEventListener('focusout', function () { setTimeout(function () { if (!field(doc.activeElement)) html.classList.remove('ap-kb'); }, 60); });
+    sync();
+  }
+  function accountRows() {
+    var c = $('#displayCard'), t = $('#app header [data-theme-toggle]'), out = $('#signout'); if (!c || $('#apOut', c)) return;
+    var d = doc.createElement('div');
+    d.innerHTML = '<div class="setrow"><span>Appearance</span><button type="button" class="themebtn" data-theme-toggle></button></div>'
+      + '<div class="setrow"><span class="ap-me"></span><button type="button" id="apOut">Sign out</button></div>';
+    if (t) $('[data-theme-toggle]', d).innerHTML = t.innerHTML;
+    $('.ap-me', d).textContent = ($('#uemail') || {}).textContent || 'Signed in';
+    $('#apOut', d).onclick = function () { if (out) out.click(); };
+    while (d.firstChild) c.appendChild(d.firstChild);
+  }
+
   /* ---- offline notice ---- */
   function net() {
     var id = 'apOffline', el = doc.getElementById(id);
     if (navigator.onLine) { if (el) el.remove(); return; }
     if (el) return;
     el = doc.createElement('div'); el.id = id; el.setAttribute('role', 'status');
-    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sab));z-index:10000;padding:11px 14px;border-radius:12px;'
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sab) + var(--apn,0px));z-index:10000;padding:11px 14px;border-radius:12px;'
       + 'background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:13.5px;text-align:center';
     el.textContent = 'You are offline. CerebrobanQ needs a connection to load questions and save answers.';
     doc.body.appendChild(el);
@@ -151,6 +202,7 @@
   function addCards() {
     var v = $('#viewProgress');
     if (!v || v.classList.contains('hide') || !$('#detailsCard', v) || $('#apDelete', v)) return;
+    accountRows();
     if (notes) v.insertBefore(reminderCard(), $('#detailsCard', v));
     v.appendChild(deleteCard());
   }
@@ -212,7 +264,7 @@
       var pin = function () { strip.style.transform = vv.offsetTop > 0 ? 'translateY(' + vv.offsetTop + 'px)' : ''; };
       vv.addEventListener('scroll', pin); vv.addEventListener('resize', pin);
     }
-    spinLogos(); net(); addCards(); paintBars(); settled(0); setTimeout(freshPage, 6000);
+    spinLogos(); net(); bottomMenu(); addCards(); paintBars(); settled(0); setTimeout(freshPage, 6000);
     var view = $('#viewProgress');
     if (view) new MutationObserver(addCards).observe(view, { childList: true, attributes: true, attributeFilter: ['class'] });
     var mo = new MutationObserver(paintBars);
