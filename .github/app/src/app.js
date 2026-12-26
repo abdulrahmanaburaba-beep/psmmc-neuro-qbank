@@ -29,14 +29,16 @@
     img.onload = function () {
       function set() {
         Array.prototype.forEach.call(doc.querySelectorAll('[data-logo3d]'), function (el) {
-          el.style.backgroundImage = still.matches ? '' : 'url("./logo-spin.webp")';
+          el.style.backgroundImage = still.matches ? '' : 'url("' + img.src + '")';
           el.classList.toggle('is-spin', !still.matches);
         });
       }
       set();
       if (still.addEventListener) still.addEventListener('change', set);
     };
-    img.src = './logo-spin.webp';
+    /* a page fetched from the website brings its own drawing; the packed one is the fallback */
+    img.onerror = function () { if (img.src.indexOf('cerebrobanq.com') > 0) img.src = './logo-spin.webp'; };
+    img.src = window.CBQ_PAGE && window.CBQ_PAGE.web ? 'https://cerebrobanq.com/logo-spin.webp?v=2' : './logo-spin.webp';
   }
 
   /* ---- Android back button: close what is open, then step back to Practice, then leave ---- */
@@ -48,6 +50,7 @@
     if (exam) return true;                       /* never throw away a paper in progress */
     var app = $('#app');
     if (app && !app.classList.contains('hide')) {
+      if (window.cbqChapterBack && window.cbqChapterBack()) return true;      /* a question opened from a chapter: back to the chapter */
       if (window.cbqLibraryUp && window.cbqLibraryUp()) return true;
       var front = $('#viewHome');                                  /* then the welcome page, then out */
       if (window.cbqHome && front && front.classList.contains('hide') && window.cbqHome()) return true;
@@ -117,6 +120,12 @@
     $('#apOut', d).onclick = function () { if (out) out.click(); };
     while (d.firstChild) c.appendChild(d.firstChild);
   }
+
+  /* ---- no copying out of the app: only the fields somebody types in keep their own copy and paste ---- */
+  function typed(t) { return !!(t && t.closest && t.closest('input,textarea')); }
+  ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(function (n) {
+    doc.addEventListener(n, function (e) { var t = e.target; if (!typed(t && t.nodeType === 3 ? t.parentElement : t)) e.preventDefault(); }, true);
+  });
 
   /* ---- offline notice ---- */
   function net() {

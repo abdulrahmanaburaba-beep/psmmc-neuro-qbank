@@ -12,7 +12,9 @@ html.cbq-app body>div[style*="position: fixed"][style*="inset: 0px"]{padding-top
 html.cbq-app .lib-scroll{top:var(--sat)}
 /* fields below 16px make iPhone zoom the page when tapped */
 @media (max-width:760px){html.cbq-app input:not([type=checkbox]):not([type=radio]),html.cbq-app select,html.cbq-app textarea{font-size:16px!important}}
-html.cbq-app button,html.cbq-app .tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* nothing in the app can be selected or copied, except what somebody types themselves */
+html.cbq-app,html.cbq-app *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+html.cbq-app input,html.cbq-app textarea{-webkit-user-select:text!important;user-select:text!important}
 #kbhint{display:none!important}
 
 #gate .ap-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
@@ -66,7 +68,6 @@ html.ap-nav .wrap{padding-bottom:calc(84px + var(--sab) + var(--apn))}
 /* whatever sat on the bottom edge now sits on the menu */
 @media(max-width:600px){html.ap-nav #viewPractice .nav{bottom:calc(var(--apn) + var(--sab));margin-bottom:-15px;padding-bottom:10px} html.ap-kb #viewPractice .nav{bottom:0}}
 html.ap-nav #libPlayer{bottom:calc(10px + var(--sab) + var(--apn))}
-html.ap-nav #libBack{bottom:calc(18px + var(--sab) + var(--apn))}
 html.ap-nav .toasts{bottom:calc(76px + var(--sab) + var(--apn))}
 html.ap-nav #alertbar{bottom:calc(18px + var(--sab) + var(--apn))!important}
 html.ap-nav #osceApp .otoast{bottom:calc(26px + var(--sab) + var(--apn))}

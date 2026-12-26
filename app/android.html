@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="cbq-app"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>window.CBQ_PAGE={v:2612262146,shell:1,os:'android',web:true};if(location.hostname==='cerebrobanq.com')location.replace('/');</script>
+<script>window.CBQ_PAGE={v:2612262340,shell:1,os:'android',web:true};if(location.hostname==='cerebrobanq.com')location.replace('/');</script>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <!-- GitHub Pages serves static files only and ignores the _headers file, so the
      content security policy has to travel inside the document. frame-ancestors is
      not honoured in a meta CSP, so the frame-buster below covers clickjacking. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor://localhost https://localhost; script-src 'self' capacitor://localhost https://localhost 'unsafe-inline'; style-src 'self' capacitor://localhost https://localhost 'unsafe-inline'; connect-src 'self' https://cerebrobanq.com capacitor://localhost https://localhost https://jnwbcfwtlnrupkthbluh.supabase.co https://o4511874742812672.ingest.de.sentry.io; img-src 'self' capacitor://localhost https://localhost data: https://jnwbcfwtlnrupkthbluh.supabase.co; media-src 'self' capacitor://localhost https://localhost blob: https://jnwbcfwtlnrupkthbluh.supabase.co; font-src 'self' capacitor://localhost https://localhost; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor://localhost https://localhost; script-src 'self' capacitor://localhost https://localhost 'unsafe-inline'; style-src 'self' capacitor://localhost https://localhost 'unsafe-inline'; connect-src 'self' https://cerebrobanq.com capacitor://localhost https://localhost https://jnwbcfwtlnrupkthbluh.supabase.co https://o4511874742812672.ingest.de.sentry.io; img-src https://cerebrobanq.com 'self' capacitor://localhost https://localhost data: https://jnwbcfwtlnrupkthbluh.supabase.co; media-src 'self' capacitor://localhost https://localhost blob: https://jnwbcfwtlnrupkthbluh.supabase.co; font-src 'self' capacitor://localhost https://localhost; base-uri 'none'; form-action 'none'; object-src 'none'">
 <script>if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <title>CerebrobanQ | Neurology Board Question Bank</title>
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
@@ -613,6 +613,18 @@ header{position:sticky;top:0;z-index:20;padding:12px 0 0;
 #bNext.locked{opacity:.45;filter:saturate(.35);cursor:default}
 .opts.nudge{animation:qnudge .38s} @keyframes qnudge{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.opts.nudge{animation:none}}
+#practiceBar.in-ch #filterHandle{display:none} #practiceBar.in-ch .stats{padding-bottom:9px}
+.bc-s{display:none} @media(max-width:600px){.bc-l{display:none} .bc-s{display:inline}}
+.card.fromch{margin-top:8px;padding:8px 8px 10px 14px}
+.fc-top{display:flex;align-items:center;gap:8px} .fc-top>span{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px} .fc-top small{flex:none;font-size:11px;font-weight:640;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.fc-top b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-top button{flex:none;min-width:36px;min-height:36px;padding:0;background:none;border-color:transparent;color:var(--dim);font-size:15px}
+.fc-row{position:relative;display:flex;gap:6px;overflow-x:auto;margin:3px -8px 0 -14px;padding:2px 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch} .fc-row::-webkit-scrollbar{display:none}
+.fc-row button{flex:none;min-width:38px;min-height:36px;padding:0 6px;border-radius:10px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.fc-row .ok{color:var(--ok);border-color:var(--ok)} .fc-row .bad{color:var(--bad);border-color:var(--bad)} .fc-row .lock{opacity:.38;cursor:default}
+.fc-row .here{background:var(--accent-solid);border-color:var(--accent-solid);color:var(--on-accent);opacity:1}
+html:not(.owner) #viewPractice,html:not(.owner) #viewPractice *,html:not(.owner) #viewExam,html:not(.owner) #viewExam *,html:not(.owner) #viewOsce,html:not(.owner) #viewOsce *,html:not(.owner) #mkxWrap,html:not(.owner) #mkxWrap *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html:not(.owner) #viewPractice input,html:not(.owner) #viewPractice textarea,html:not(.owner) #viewExam input,html:not(.owner) #viewExam textarea,html:not(.owner) #viewOsce input,html:not(.owner) #viewOsce textarea,html:not(.owner) #mkxWrap input,html:not(.owner) #mkxWrap textarea{-webkit-user-select:text;user-select:text}
 .tag.flag{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line);
  text-transform:none;letter-spacing:0;font-weight:540}
 .num{margin-left:auto;color:var(--faint);font-size:11.5px}
@@ -696,7 +708,7 @@ details.src{padding-top:4px}
 @media(min-width:640px){.hm-two{grid-template-columns:1fr 1fr}}
 .hm-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:18px;border-radius:var(--r-lg);
  background:var(--panel);border:1px solid var(--line);box-shadow:var(--e1);color:var(--ink);font:inherit;min-height:132px;white-space:normal}
-.hm-card:hover{border-color:var(--accent)}
+.hm-card:hover:not(:disabled){border-color:var(--accent);background:var(--panel)} .hm-card.main:hover:not(:disabled){background:var(--accent-solid);border-color:transparent}
 .hm-card small{color:var(--accent);font-size:11px;font-weight:660;letter-spacing:.06em;text-transform:uppercase}
 .hm-card b{font-size:var(--t-lg,18px);line-height:1.35;font-weight:660;text-wrap:balance}
 .hm-card span{color:var(--dim);font-size:var(--t-sm);line-height:1.5}
@@ -721,6 +733,7 @@ details.src{padding-top:4px}
 .hm-4{grid-template-columns:repeat(4,minmax(0,1fr))} @media(max-width:560px){.hm-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* ---- pointers and guide ---- */
 #tour{position:fixed;inset:0;z-index:90;touch-action:none}
+html:has(#tour) #cbqSat{filter:brightness(.32)}
 .tr-hole{position:absolute;border-radius:14px;box-shadow:0 0 0 2px var(--accent),0 0 0 7px color-mix(in srgb,var(--accent) 28%,transparent),0 0 0 200vmax rgba(3,5,10,.7);cursor:pointer;
  transition:left .28s var(--ease-out),top .28s var(--ease-out),width .28s var(--ease-out),height .28s var(--ease-out)}
 .tr-tip{position:absolute;background:var(--panel);border:1px solid var(--line-strong);border-radius:16px;padding:15px 16px 13px;box-shadow:var(--e3);transition:opacity .18s}
@@ -1817,12 +1830,12 @@ html[data-theme="light"] #gate .lx-modebtn .lx-i-sun{display:none}
   #gate .gatebox .msg:not(.hide),#gate .otprow:not(.hide),#gate .promobox:not(.hide),#gate .gatebuy:not(.hide){animation:lx-rise .4s var(--ease-out) both}
 }
 </style><style id="app-shell-css">
-.g-logo3d{display:block;flex:none;width:40px;height:40px;background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
+.g-logo3d{display:block;flex:none;width:40px;height:40px;background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
 .g-logo3d.g-sm{width:34px;height:34px}
 .g-logo3d.is-spin{background-size:6000% 100%;animation:g-logo-turn 4s steps(60,jump-none) infinite}
 @keyframes g-logo-turn{from{background-position:0 0}to{background-position:100% 0}}
-/* the banner belongs to the Practice screen: never over an exam paper, a table or a reading page */
-#app:has(#viewPractice.hide) #agBar{display:none}
+/* the banner belongs to the welcome page: never over a question, an exam paper, a table or a reading page */
+#app:has(#viewHome.hide) #agBar{display:none}
 /* CerebrobanQ store app: only what differs from the website */
 html.cbq-app{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -1837,7 +1850,9 @@ html.cbq-app body>div[style*="position: fixed"][style*="inset: 0px"]{padding-top
 html.cbq-app .lib-scroll{top:var(--sat)}
 /* fields below 16px make iPhone zoom the page when tapped */
 @media (max-width:760px){html.cbq-app input:not([type=checkbox]):not([type=radio]),html.cbq-app select,html.cbq-app textarea{font-size:16px!important}}
-html.cbq-app button,html.cbq-app .tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* nothing in the app can be selected or copied, except what somebody types themselves */
+html.cbq-app,html.cbq-app *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+html.cbq-app input,html.cbq-app textarea{-webkit-user-select:text!important;user-select:text!important}
 #kbhint{display:none!important}
 
 #gate .ap-page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
@@ -1891,7 +1906,6 @@ html.ap-nav .wrap{padding-bottom:calc(84px + var(--sab) + var(--apn))}
 /* whatever sat on the bottom edge now sits on the menu */
 @media(max-width:600px){html.ap-nav #viewPractice .nav{bottom:calc(var(--apn) + var(--sab));margin-bottom:-15px;padding-bottom:10px} html.ap-kb #viewPractice .nav{bottom:0}}
 html.ap-nav #libPlayer{bottom:calc(10px + var(--sab) + var(--apn))}
-html.ap-nav #libBack{bottom:calc(18px + var(--sab) + var(--apn))}
 html.ap-nav .toasts{bottom:calc(76px + var(--sab) + var(--apn))}
 html.ap-nav #alertbar{bottom:calc(18px + var(--sab) + var(--apn))!important}
 html.ap-nav #osceApp .otoast{bottom:calc(26px + var(--sab) + var(--apn))}
@@ -1926,7 +1940,7 @@ html.ap-nav #osceApp .otoast{bottom:calc(26px + var(--sab) + var(--apn))}
 <div id="app" class="wrap hide">
   <header>
     <div class="top">
-      <h1><span class="g-logo3d g-sm" data-logo3d data-spin="./logo-spin.webp" role="img" aria-label="CerebroPilot"></span>CerebrobanQ</h1>
+      <h1><span class="g-logo3d g-sm" data-logo3d data-spin="./logo-spin.webp?v=2" role="img" aria-label="CerebroPilot"></span>CerebrobanQ</h1>
       <div class="who"><span class="em" id="uemail"></span><button class="themebtn" data-theme-toggle type="button"></button><button id="signout">Sign out</button></div>
     </div>
     <div class="tabs">
@@ -2736,6 +2750,7 @@ async function boot(user){
     try { return Promise.resolve(fn()).catch(note); }
     catch (e) { note(e); return Promise.resolve(); }
   };
+  document.documentElement.classList.toggle('owner', prof.role === 'admin');
 
   await Promise.all([
     safe(loadQuestions,  'questions'),
@@ -3213,7 +3228,7 @@ function filterSummaryText(){
     const b = $(id); if (b && b.classList.contains('on')) parts.push(label);
   });
   if (q && q.value.trim()) parts.push('“' + q.value.trim() + '”');
-  if (BLOCK) parts.push('Custom block');
+  if (BLOCK) parts.push(BLOCK.title || 'Custom block');
   return parts.join(' · ');
 }
 let F_SEEN = false;
@@ -3226,6 +3241,7 @@ function refreshFilterSummary(){
 function setFiltersOpen(open){
   const w = $('#filtersWrap'), h = $('#filterHandle');
   if (!w || !h) return;
+  open = open && !(BLOCK && BLOCK.chapter);
   w.classList.toggle('open', open);
   h.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open){ F_SEEN = true; try { localStorage.setItem('qbank.filters.seen', '1'); } catch (e) {} idleFilters(); }
@@ -3516,10 +3532,16 @@ $('#bBlock').onclick = () => {
   };
 };
 function clearBlock(){ BLOCK = null; apply(); }
+const SHOWN = new Set();                                   // on this screen since the page was opened
+const opened = q => !!q && (ANSWERS.has(q.uid) || SHOWN.has(q.uid));
+const prevAt = () => { for (let k = state.i - 1; k >= 0; k--) if (opened(state.list[k])) return k; return -1; };
 
 // ---------------------------------------------------------------- practice
 function render(){
   const q = state.list[state.i];
+  if (q && q.options && state.tab === 'practice' && !$('#viewPractice').classList.contains('hide')) SHOWN.add(q.uid);
+  const inCh = !!(BLOCK && BLOCK.chapter), bar_ = $('#practiceBar');      // the filters do not apply to a chapter's questions
+  if (bar_.classList.contains('in-ch') !== inCh){ bar_.classList.toggle('in-ch', inCh); if (inCh) setFiltersOpen(false); setTimeout(syncHeaderHeight, 0); }
   let ok=0, bad=0;
   ANSWERS.forEach(a => a.correct ? ok++ : bad++);
   $('#sTot').textContent = state.list.length;
@@ -3530,13 +3552,27 @@ function render(){
   $('#prog').style.width = state.list.length ? ((state.i+1)/state.list.length*100)+'%' : '0';
 
   const app = $('#viewPractice');
-  const blockBar = BLOCK
+  const blockBar = BLOCK && BLOCK.chapter
+    ? `<div class="card fromch"><div class="fc-top"><span><small>Library</small><b>${esc(BLOCK.title)}</b></span><button id="bBlockEnd" title="Close and go to your own questions" aria-label="Close and go to your own questions">✕</button></div>
+         ${state.list.length > 1 ? `<div class="fc-row" role="group" aria-label="Questions of this chapter">${state.list.map((x, k) => {
+           const a = ANSWERS.get(x.uid), open = opened(x), here = k === state.i;
+           return `<button type="button" data-pick="${k}" class="${here ? 'here ' : ''}${a ? (a.correct ? 'ok' : 'bad') : open ? 'open' : 'lock'}"${open || here ? '' : ' aria-disabled="true"'}${here ? ' aria-current="true"' : ''} aria-label="Question ${k+1}, ${a ? (a.correct ? 'correct' : 'wrong') : open ? 'open' : 'not open yet'}">${k+1}</button>`; }).join('')}</div>` : ''}</div>`
+    : BLOCK
     ? `<div class="card" style="margin-top:0;padding:11px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-         <b style="font-size:13px">${BLOCK.title || 'Custom block'}</b>
+         <b style="font-size:13px">${esc(BLOCK.title || 'Custom block')}</b>
          <span style="font-size:12px;color:var(--dim)">${state.list.length} question${state.list.length===1?'':'s'}${BLOCK.title ? '' : ', chosen by the filters you set'}. The filter bar is paused until you close it.</span>
          <span class="spacer" style="flex:1"></span>
          <button id="bBlockEnd">Close the block</button></div>` : '';
-  const wireBlockBar = () => { if ($('#bBlockEnd')) $('#bBlockEnd').onclick = clearBlock; };
+  const wireBlockBar = () => {
+    if ($('#bBlockEnd')) $('#bBlockEnd').onclick = clearBlock;
+    const row = app.querySelector('.fc-row'); if (!row) return;
+    row.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+      const k = +b.dataset.pick; if (k === state.i) return;
+      if (!opened(state.list[k])){ if (window.cbqToast) window.cbqToast('Not open yet. Next takes you there.', '', 2200); return; }
+      state.i = k; render(); scrollTo(0,0);
+    });
+    const c = row.querySelector('.here'); if (c) row.scrollLeft = c.offsetLeft - row.clientWidth / 2 + c.offsetWidth / 2;
+  };
   if (!q){
     app.innerHTML = blockBar + '<div class="empty"><p>No questions match these filters.</p></div>';
     wireBlockBar();
@@ -3552,6 +3588,7 @@ function render(){
 
   const prev = ANSWERS.get(q.uid);
   const key  = KEYS.get(q.uid) || {};
+  const last = state.i >= state.list.length - 1, chapter = !!(BLOCK && BLOCK.chapter);
   // Year and repeat-history tags removed — not useful to a resident studying the content.
   let tags = `<span class="tag">${esc(q.track)}</span>`
            + `<span class="tag">${esc(q.topic)}</span>`;
@@ -3596,8 +3633,8 @@ function render(){
   // Administrator-only shortcut. Rendered for nobody else, and even if the
   // markup were forced in, every write behind it is refused server-side.
   const iAmAdmin = !!(PROFILE && PROFILE.role === 'admin');
-  h += '<div class="nav"><button id="bPrev">← Previous</button>'
-     + `<button id="bNext" class="on${prev ? '' : ' locked'}"${prev ? '' : ' aria-disabled="true" title="Answer this one first"'}>Next →</button>`
+  h += '<div class="nav">' + (chapter ? '<button id="bChapter" aria-label="Back to chapter">← <span class="bc-l">Back to chapter</span><span class="bc-s">Chapter</span></button>' : `<button id="bPrev"${prevAt() < 0 ? ' disabled' : ''}>← Previous</button>`)
+     + `<button id="bNext" class="on${prev && !last ? '' : ' locked'}"${prev && !last ? '' : ` aria-disabled="true" title="${prev ? 'This is the last one' : 'Answer this one first'}"`}>Next →</button>`
      + '<span class="spacer"></span>'
      + `<button id="bStar" class="starbtn${FLAGS.has(q.uid) ? ' on' : ''}"`
      + ' title="Star this question to come back to it">'
@@ -3620,7 +3657,8 @@ function render(){
   drawImage(app);
 
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(q, b.dataset.l));
-  $('#bPrev').onclick = prev_; $('#bNext').onclick = () => { if (next_()) swipeHint(); };
+  if (chapter) $('#bChapter').onclick = leaveChapter; else $('#bPrev').onclick = prev_;
+  $('#bNext').onclick = () => { if (next_()) swipeHint(); };
   $('#bMore').onclick = function(){
     const on = this.parentNode.classList.toggle('more'); this.setAttribute('aria-expanded', on);
   };
@@ -3650,8 +3688,9 @@ function render(){
 let TEXT_ON = false;
 function startText(){ if (TEXT_ON) return; TEXT_ON = true; const q = state.list[state.i]; if (q && !q.options && state.tab === 'practice') render(); }
 async function openText(q){
-  if (!TEXT_ON || state.tab !== 'practice') return;
-  const here = () => state.tab === 'practice' && state.list[state.i] === q;
+  const seen = () => state.tab === 'practice' && !$('#viewPractice').classList.contains('hide');
+  if (!TEXT_ON || !seen()) return;
+  const here = () => seen() && state.list[state.i] === q;
   if (state.settle){ state.settle = false; await new Promise(r => setTimeout(r, 300)); if (!here()) return; }   // filters are often changed two at a time
   const r = await needText([q]);
   if (!here()) return;
@@ -3745,7 +3784,7 @@ async function choose(q, L){
 // A Home Screen icon can go on opening an old copy of this page. So the page asks, when it opens and when
 // somebody comes back to it, whether there is a newer one, and fetches it. Never in the middle of a paper,
 // a chapter, a sign-in code or anything half typed, and once per version, so it cannot go round in circles.
-const PAGE_V = '2cbd56871893';
+const PAGE_V = '7778a9fe9861';
 let PAGE_AT = 0;
 const pageBusy = () => (EXAM && !EXAM.result) || TOUR || $('#polwrap') || $('#mkxWrap') || onScreen($('#otpRow')) || onScreen($('#libArticle'))
   || [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea')].some(e => e === document.activeElement || (onScreen(e) && e.value && e.value !== e.defaultValue));
@@ -3767,6 +3806,16 @@ setTimeout(newestPage, 1200);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) newestPage(); });
 addEventListener('pageshow', e => { if (e.persisted) newestPage(); });
 
+// ---------------------------------------------------------------- questions cannot be copied out
+// Everywhere a question or an explanation is shown. What a member types (a note, a report) stays theirs to
+// copy, and the owner, who edits the bank, is left alone.
+['copy','cut','contextmenu','selectstart','dragstart'].forEach(n => document.addEventListener(n, e => {
+  if (PROFILE && PROFILE.role === 'admin') return;
+  const t = e.target && e.target.nodeType === 3 ? e.target.parentElement : e.target; if (!t || !t.closest || t.closest('input,textarea')) return;
+  const at = n === 'copy' && getSelection().rangeCount ? getSelection().getRangeAt(0).commonAncestorContainer : null;
+  if (t.closest('#viewPractice,#viewExam,#viewOsce,#mkxWrap') || (at && ['#viewPractice','#viewExam','#viewOsce','#mkxWrap'].some(v => { const x = $(v); return x && onScreen(x) && getSelection().containsNode(x, true); }))) e.preventDefault();
+}, true));
+
 // ---------------------------------------------------------------- pointers for a first-time member
 // An arrow and a line of text at each thing worth knowing, once per member: the server remembers, so a
 // second device does not show them again. The user guide can play them again.
@@ -3778,14 +3827,14 @@ function tourShown(n){
   try { localStorage.setItem(tourKey(n), '1'); } catch (e) {}
   sb.rpc('seen_tour', { p:n }).then(() => {}, () => {});
 }
-const onScreen = e => !!(e && e.getClientRects().length && e.getBoundingClientRect().height > 4);
+const onScreen = e => !!(e && e.getClientRects().length && e.getBoundingClientRect().height > 4 && (!e.checkVisibility || e.checkVisibility()) && !e.closest('details:not([open]) > :not(summary)'));
 const touchFirst = () => matchMedia('(hover:none)').matches;
 function practiceSteps(){
   const bar = () => onScreen($('#apNav')) ? $('#apNav') : $('.tabs');
   return [
     { el:() => $('#filterHandle .fpill'), t:'Your filters are here', p:touchFirst() ? 'Pull this down, or tap it.' : 'Click it, or pull it down.', go:() => setFiltersOpen(false) },
     { el:() => $('#filtersWrap'), t:'Choose what you practise', p:'Pick a paper or a topic. Show only unseen, wrong or starred questions, or search for a word. It folds away by itself.', go:() => setFiltersOpen(true), wait:340 },
-    { el:() => $('#viewPractice .opts'), t:touchFirst() ? 'Tap your answer' : 'Click your answer', p:'The explanation opens under it, and then Next unlocks.', go:() => setFiltersOpen(false), wait:340 },
+    { el:() => { const o = $('#viewPractice .opts'); return o && o.getBoundingClientRect().height > innerHeight * .45 ? o.firstElementChild : o; }, t:touchFirst() ? 'Tap your answer' : 'Click your answer', p:'The explanation opens under it, and then Next unlocks.', go:() => setFiltersOpen(false), wait:340 },
     { el:() => $('#bStar'), t:'Star it to come back', p:'Your own note and Report a problem are ' + (onScreen($('#bMore')) ? 'under More.' : 'beside it.') },
     { el:bar, r:e => { const b = [...e.querySelectorAll('button')].filter(onScreen).map(x => x.getBoundingClientRect()), l = Math.min(...b.map(x => x.left)), t = Math.min(...b.map(x => x.top));
       return { left:l, top:t, right:Math.max(...b.map(x => x.right)), bottom:Math.max(...b.map(x => x.bottom)) }; }, t:'Everything else', p:'The Library, timed exams, OSCE cases and your progress.' },
@@ -3810,14 +3859,14 @@ window.cbqLibraryPointers = again => {
     runTour('library', [
       { el:() => phone ? $('#libTocBtn') : $('#libToc'), t:'Contents', p:'Jump to any section of the chapter.' + (phone ? ' Text size is in here too.' : '') },
       { el:() => $('#libListen'), t:'Listen', p:'Hear the chapter read aloud. The player shrinks out of your way.' },
-      { el:() => $('#libArticle .qref'), t:'Questions on this point', p:'A starred number opens that question. A button brings you back to the same line.' }
+      { el:() => [...document.querySelectorAll('#libArticle .qref[data-uid]')].find(onScreen), t:'Questions on this point', p:'A starred number opens that question. Back to chapter returns you to the same line.' }
     ]);
   }, 900);
 };
 function runTour(name, steps){
   if (TOUR) return;
   steps = steps.filter(x => x.wait || onScreen(x.el())); if (!steps.length) return;
-  const root = document.documentElement, back = document.activeElement;
+  const root = document.documentElement, back = document.activeElement, y0 = scrollY, px = (e, k) => e ? parseFloat(getComputedStyle(e)[k]) || 0 : 0;
   root.classList.remove('hdr-up'); if (name === 'practice') scrollTo(0,0);
   const box = document.createElement('div'); box.id = 'tour'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'trT');
   box.innerHTML = '<div class="tr-hole"></div><svg class="tr-arrow" viewBox="0 0 28 44" aria-hidden="true"><path d="M14 42V5M4 15L14 4l10 11"/></svg>'
@@ -3827,13 +3876,13 @@ function runTour(name, steps){
   let i = -1;
   const place = () => {
     const e = steps[i] && steps[i].el(); if (!e) return;
-    const v = window.visualViewport, W = root.clientWidth, H = v ? v.height : innerHeight, r = steps[i].r ? steps[i].r(e) : e.getBoundingClientRect(), pad = 6, gap = 50;
+    const v = window.visualViewport, W = root.clientWidth, H = v ? v.height : innerHeight, lo = 12 + px($('#cbqSat'), 'height'), hi = H - 12 - px($('#apNav'), 'paddingBottom'), r = steps[i].r ? steps[i].r(e) : e.getBoundingClientRect(), pad = 6, gap = 50;
     const x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), w = Math.min(W - 4, r.right + pad) - x, h = Math.min(H - 4, r.bottom + pad) - y;
     hole.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
     const tw = Math.min(330, W - 32); tip.style.width = tw + 'px';
     const th = tip.offsetHeight, mid = x + Math.min(w, 420) / 2 + (w > 420 ? (w - 420) / 2 : 0);
     const below = H - (y + h) >= th + gap + 12 || H - (y + h) >= y;
-    const ty = below ? Math.min(y + h + gap, H - th - 12) : Math.max(12, y - gap - th);
+    const ty = Math.max(lo, Math.min(below ? y + h + gap : y - gap - th, hi - th));            // whatever happens, the box and its buttons stay in view
     tip.style.left = Math.max(16, Math.min(W - tw - 16, mid - tw / 2)) + 'px'; tip.style.top = ty + 'px';
     arrow.style.left = Math.max(10, Math.min(W - 38, mid - 14)) + 'px'; arrow.style.top = (below ? y + h + 4 : y - 46) + 'px';
     arrow.classList.toggle('down', !below); arrow.style.visibility = (below ? ty - (y + h) : y - (ty + th)) >= 44 ? '' : 'hidden';
@@ -3852,7 +3901,6 @@ function runTour(name, steps){
     box.querySelector('.tr-foot span').textContent = (i + 1) + ' of ' + steps.length;
     next.textContent = i === steps.length - 1 ? 'Done' : 'Next'; box.querySelector('[data-tr=end]').style.visibility = i === steps.length - 1 ? 'hidden' : '';
     place(); tip.style.opacity = arrow.style.opacity = ''; next.focus({ preventScroll:true });
-    [150, 400, 900].forEach(ms => setTimeout(() => { if (TOUR === end && i === n) place(); }, ms));      // a slow phone may still be folding the filters
   };
   const step = () => i + 1 < steps.length ? show(i + 1) : end();
   const keys = e => {
@@ -3866,10 +3914,17 @@ function runTour(name, steps){
     if (TOUR !== end) return;
     TOUR = null; window.cbqTourEnd = null; box.remove();
     removeEventListener('keydown', keys, true); removeEventListener('resize', place); removeEventListener('scroll', place, true);
-    if (name === 'practice') setFiltersOpen(false);
+    if (name === 'practice') setFiltersOpen(false); else scrollTo({ top:y0, behavior:'instant' });
     tourShown(name); if (back && back.isConnected && back.focus) back.focus({ preventScroll:true });
   }
   TOUR = end; window.cbqTourEnd = end;
+  let was = '';                                            // follows its target while anything on the page still moves
+  (function follow(){
+    if (TOUR !== end) return;
+    const e = i >= 0 && steps[i].el();
+    if (e){ const r = e.getBoundingClientRect(), k = [i, r.left, r.top, r.width, r.height, tip.offsetHeight, innerHeight].map(Math.round).join(); if (k !== was){ was = k; place(); } }
+    requestAnimationFrame(follow);
+  })();
   box.addEventListener('click', e => { const b = e.target.closest('[data-tr]'); if (b) b.dataset.tr === 'next' ? step() : end(); else if (e.target === hole) step(); });
   ['touchmove','wheel'].forEach(t => box.addEventListener(t, e => e.preventDefault(), { passive:false }));
   addEventListener('keydown', keys, true); addEventListener('resize', place); addEventListener('scroll', place, true);
@@ -3885,10 +3940,11 @@ function guideParts(){
     [I.f,'Filters',['Pull down <b>Filters</b> above the question, or tap it.','<b>Track</b> and <b>topic</b> choose the paper and the subject. <b>Search</b> finds a word in the questions.','<b>Unseen</b>, <b>Wrong only</b> and <b>Starred</b> narrow the list. <b>Shuffle</b> mixes it.','<b>Custom block</b> makes a set of the size you want.','The filters fold away by themselves. The button keeps showing what is on.']],
     [I.q,'Questions',[(touch ? 'Tap' : 'Click') + ' an answer. The explanation opens under it, with the source folded below.','Next unlocks once you have answered.' + (touch ? ' You can also swipe left and right.' : ' Keys: A to D to answer, N and P to move.'),'<b>Star</b> a question to come back to it. <b>Note</b> is private to you. <b>Report a problem</b> reaches us.','Tap a word in the question to mark it.','Up to 6 answers a minute, 400 new questions in 24 hours and 25 left open without an answer.']],
     [I.clock,'Timed exam',['Choose the paper, the number of questions and the minutes.','Move freely between questions and flag any of them. Blank answers score zero.','When you finish you get your score, your weakest topics and every explanation.','A paper survives a closed page. Come back and carry on.']],
-    [I.book,'Library',['Choose a speciality, then a chapter.','<b>Contents</b> jumps to a section. <b>Listen</b> reads the chapter aloud.','A starred number, such as ★Q0123, opens that question. A button brings you back.','<b>Mark as read</b> unlocks after enough reading time and adds to your reading hours.']],
+    [I.book,'Library',['Choose a speciality, then a chapter.','<b>Contents</b> jumps to a section. <b>Listen</b> reads the chapter aloud.','A starred number, such as ★Q0123, opens that question. Next goes through the questions of that chapter, and Back to chapter returns you to the same line.','<b>Mark as read</b> unlocks after enough reading time and adds to your reading hours.']],
     [I.st,'OSCE cases',['Each station starts from a complaint: history, examination, localisation, differential, investigations and management.']],
     [I.bars,'Progress and daily goal',['The small ring above the question shows today’s answers and your goal. Change the goal in <b>My progress</b>.','A day counts towards your streak when you reach the goal.','My progress also shows your weakest topics, your notebook and how many questions a day you need before your exam.','<b>Clear my wrong answers</b> puts those questions back as unanswered.']],
     [I.gear,'Settings and account',[app ? 'Text size, light or dark, a daily reminder and Sign out are at the end of <b>My progress</b>.' : 'Text size is at the end of <b>My progress</b>. Light or dark and Sign out are at the top of the page.','Your details and the date your access ends are in My progress too.','<b>Delete my account</b> is the last item there. It erases your answers, notes and reading progress, and cannot be undone.']],
+    ...(window.cbqA2HS && window.cbqA2HS.on() ? [window.cbqA2HS.part()] : []),
     [I.help,'Help',['A wrong question: use <b>Report a problem</b> under it.','Anything else: <a href="mailto:support@cerebrobanq.com">support@cerebrobanq.com</a>.']]
   ];
 }
@@ -3922,6 +3978,7 @@ function openHome(){
   if (!$('#profileWall').classList.contains('hide')) return false;
   const lib = $('#tabLibrary'); if (lib && lib.classList.contains('on')) tabFor('practice').click();   // lets the reader stop and save first
   state.tab = 'home';
+  if (BLOCK && BLOCK.chapter) clearBlock();
   document.querySelectorAll('[id^="view"]').forEach(v => v.classList.toggle('hide', v.id !== 'viewHome'));
   $$('.tabs button').forEach(x => x.classList.remove('on'));
   $('#practiceBar').classList.add('hide'); $('#kbhint').classList.add('hide');
@@ -4093,10 +4150,16 @@ function next_(){
     const o = $('#viewPractice .opts'); if (o){ o.classList.remove('nudge'); void o.offsetWidth; o.classList.add('nudge'); }
     return false;
   }
+  if (q && q.options && state.i >= state.list.length-1 && window.cbqToast) window.cbqToast(BLOCK && BLOCK.chapter ? 'That was the last question of this chapter.' : 'That was the last question in this list.', '', 2600);
   if (!q || !q.options || state.i >= state.list.length-1) return false;
   state.i++; render(); scrollTo(0,0); return true;
 }
-function prev_(){ if (state.i > 0){ state.i--; render(); scrollTo(0,0); } }
+// Back is only for what this member has already opened: it must never be a way to look at new questions.
+function prev_(){
+  if (BLOCK && BLOCK.chapter){ if (window.cbqToast) window.cbqToast('Pick an open question above, or go back to the chapter.', '', 2600); return; }
+  const k = prevAt(); if (k < 0) return;
+  state.i = k; render(); scrollTo(0,0);
+}
 // Swipe left for the next question, right for the one before. Only a clearly sideways, one-finger
 // movement counts: scrolling, marking words, pinching and the phone's own edge gesture are left alone.
 (() => {
@@ -4213,7 +4276,7 @@ function renderProgress(){
     <div class="card" id="detailsCard"></div>
     <div class="card" id="subCard"></div>
     <div class="card" id="displayCard"><h3 class="ap-h">Settings</h3><div class="setrow"><span>Text size</span>${window.cbqTextSize(true)}</div>
-      <div class="setrow"><span>User guide</span><button type="button" data-guide>Open the guide</button></div></div>
+      <div class="setrow"><span>User guide</span><button type="button" data-guide>Open the guide</button></div>${window.cbqA2HS && window.cbqA2HS.on() ? window.cbqA2HS.row() : ''}</div>
     <div class="card">
       <button id="resetWrong"${bad ? '' : ' disabled'}>Clear my ${bad} wrong answer${bad===1?'':'s'}</button>
       <span style="font-size:12px;color:var(--dim);margin-left:10px">${bad
@@ -4350,8 +4413,8 @@ function renderNoteCard(){
   const card = $('#noteCard');
   if (!card) return;
   const byUid = new Map(ALL.map(q => [q.uid, q]));
-  const rows = [...NOTES.entries()]
-    .sort((a,b) => String(b[1].at).localeCompare(String(a[1].at)))
+  const sorted = [...NOTES.entries()].sort((a,b) => String(b[1].at).localeCompare(String(a[1].at))), rows_ = sorted.map(x => x[0]).filter(u => byUid.has(u));
+  const rows = sorted
     .map(([uid, n]) => {
       const q = byUid.get(uid);
       return `<tr><td style="vertical-align:top">
@@ -4370,7 +4433,7 @@ function renderNoteCard(){
     ${FLAGS.size ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px">
         You have starred <b>${FLAGS.size}</b> question${FLAGS.size===1?'':'s'}.
         <button id="goStarred" style="margin-left:8px">Work through them</button></div>` : ''}`;
-  card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goToQuestion(b.dataset.go));
+  card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goToQuestion(b.dataset.go, { title:'My notebook', uids:rows_ }));
   card.querySelectorAll('[data-delnote]').forEach(b => b.onclick = async () => {
     const uid = b.dataset.delnote;
     if (!confirm('Delete your note on ' + uid + '?')) return;
@@ -4386,20 +4449,28 @@ function renderNoteCard(){
     apply();
   };
 }
-function goToQuestion(uid){
-  BLOCK = null;
-  state.flaggedOnly = state.wrongOnly = state.unseen = false;
-  ['#bFlagged','#bWrong','#bUnseen'].forEach(s => $(s).classList.remove('on'));
-  ['#fTrack','#fTopic'].forEach(s => { $(s).value = ''; });
-  $('#fSearch').value = '';
-  document.querySelector('.tabs [data-tab="practice"]').click();
+function goToQuestion(uid, from){
+  const all = from && from.uids && from.uids.includes(uid) ? from.uids : [uid];
+  if (!ALL.some(q => q.uid === uid)){ alertBar('That question is no longer in the bank.'); return false; }
+  const k = all.indexOf(uid);
+  // The one that was tapped comes first, then the ones after it, then the ones before it: always onwards.
+  BLOCK = { uids:[...all.slice(k), ...all.slice(0, k)], title:from ? from.title : '', chapter:!!(from && from.chapter) };
   apply();
-  const i = state.list.findIndex(q => q.uid === uid);
-  if (i >= 0){ state.i = i; render(); }
-  else alertBar('That question is no longer in the bank.');
+  document.querySelector('.tabs [data-tab="practice"]').click();
+  if (state.list[state.i] && state.list[state.i].options) render();        // now that it is on screen
+  scrollTo(0,0);
+  return true;
 }
 // The Library's ★Q links open questions through this.
 window.cbqGoToQuestion = goToQuestion;
+function leaveChapter(){                                   // back to the line the question was opened from
+  if (!BLOCK || !BLOCK.chapter) return false;
+  BLOCK = null;
+  if (window.cbqLibraryBack) window.cbqLibraryBack();
+  apply();
+  return true;
+}
+window.cbqChapterBack = () => state.tab === 'practice' && onScreen($('#viewPractice')) && leaveChapter();
 
 // ---------------------------------------------------------------- my details
 function renderDetailsCard(){
@@ -6024,6 +6095,7 @@ function examSetup(){
   });
   $('#exPaper').onchange = sync;
   ['exN','exMin','exTrack','exBp','exUnseen'].forEach(id => $('#'+id).onchange = preview);
+  $('#exN').oninput = preview;
   preview();
   $('#exStart').onclick = () => startExam(readOpts());
   renderResidentMockExams();
@@ -7710,15 +7782,6 @@ function oscFinal(){
 .lib-done .lib-dt span{font-size:var(--t-sm);color:var(--dim)}
 .lib-nav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s6)}
 
-/* ---- back-to-article pill ------------------------------------------ */
-#libBack{position:fixed;z-index:72;left:50%;transform:translateX(-50%);
-  bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;
-  background:var(--accent-solid);color:var(--on-accent);border:0;border-radius:var(--r-full);
-  padding:10px 8px 10px 16px;box-shadow:var(--e3);font:inherit;font-size:var(--t-md);max-width:calc(100vw - 32px)}
-#libBack .lib-bt{cursor:pointer;background:none;border:0;color:inherit;font:inherit;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
-#libBack .lib-bx{cursor:pointer;background:rgba(255,255,255,.18);border:0;color:inherit;border-radius:50%;
-  width:26px;height:26px;display:grid;place-items:center;font-size:14px}
 
 
 /* ---- read aloud ------------------------------------------------------ */
@@ -7781,7 +7844,7 @@ html.lib-pl-full .lib-article h2,html.lib-pl-full .lib-article h3,html.lib-pl-fu
   .lib-article h2{font-size:var(--t-lg)}
 }
 @media print{
-  #viewLibrary, #libBack, #libTip, #libPlayer{display:none!important}
+  #viewLibrary, #libTip, #libPlayer{display:none!important}
 }
 
 </style>
@@ -8602,23 +8665,14 @@ html.lib-pl-full .lib-article h2,html.lib-pl-full .lib-article h3,html.lib-pl-fu
     function openQuestion(uid, a){
       flushBeat();
       S.ret={ id:S.chapter.id, title:S.chapter.title, y:window.scrollY };
-      var go = window.cbqGoToQuestion;
+      var go = window.cbqGoToQuestion, uids=[];
       if(typeof go!=='function'){ alert('Questions cannot be opened from here yet.'); S.ret=null; return; }
+      Array.prototype.forEach.call(document.querySelectorAll('#libArticle .qref[data-uid]'),function(x){ var u=x.getAttribute('data-uid'); if(u && uids.indexOf(u)<0) uids.push(u); });
       TTS.hide();
-      go(uid);
-      showBack();
-    }
-    function showBack(){
-      var b=document.getElementById('libBack'); if(b) b.remove();
-      if(!S.ret) return;
-      b=el('div'); b.id='libBack';
-      b.innerHTML='<button type="button" class="lib-bt">← Back to article: '+esc(S.ret.title)+'</button><button type="button" class="lib-bx" aria-label="Dismiss">×</button>';
-      document.body.appendChild(b);
-      b.querySelector('.lib-bt').addEventListener('click', backToArticle);
-      b.querySelector('.lib-bx').addEventListener('click', function(){ S.ret=null; b.remove(); });
+      if(!go(uid,{ title:S.chapter.title, uids:uids, chapter:true })) S.ret=null;
     }
     function backToArticle(){
-      var r=S.ret; var b=document.getElementById('libBack'); if(b) b.remove(); S.ret=null;
+      var r=S.ret; S.ret=null;
       if(!r) return;
       if(S.chapter && S.chapter.id===r.id && document.getElementById('libArticle')){
         showView(); startReading(); window.scrollTo(0, r.y); TTS.show();
@@ -8742,14 +8796,16 @@ html.lib-pl-full .lib-article h2,html.lib-pl-full .lib-article h3,html.lib-pl-fu
     img.onload = function () {
       function set() {
         Array.prototype.forEach.call(doc.querySelectorAll('[data-logo3d]'), function (el) {
-          el.style.backgroundImage = still.matches ? '' : 'url("./logo-spin.webp")';
+          el.style.backgroundImage = still.matches ? '' : 'url("' + img.src + '")';
           el.classList.toggle('is-spin', !still.matches);
         });
       }
       set();
       if (still.addEventListener) still.addEventListener('change', set);
     };
-    img.src = './logo-spin.webp';
+    /* a page fetched from the website brings its own drawing; the packed one is the fallback */
+    img.onerror = function () { if (img.src.indexOf('cerebrobanq.com') > 0) img.src = './logo-spin.webp'; };
+    img.src = window.CBQ_PAGE && window.CBQ_PAGE.web ? 'https://cerebrobanq.com/logo-spin.webp?v=2' : './logo-spin.webp';
   }
 
   /* ---- Android back button: close what is open, then step back to Practice, then leave ---- */
@@ -8761,6 +8817,7 @@ html.lib-pl-full .lib-article h2,html.lib-pl-full .lib-article h3,html.lib-pl-fu
     if (exam) return true;                       /* never throw away a paper in progress */
     var app = $('#app');
     if (app && !app.classList.contains('hide')) {
+      if (window.cbqChapterBack && window.cbqChapterBack()) return true;      /* a question opened from a chapter: back to the chapter */
       if (window.cbqLibraryUp && window.cbqLibraryUp()) return true;
       var front = $('#viewHome');                                  /* then the welcome page, then out */
       if (window.cbqHome && front && front.classList.contains('hide') && window.cbqHome()) return true;
@@ -8830,6 +8887,12 @@ html.lib-pl-full .lib-article h2,html.lib-pl-full .lib-article h3,html.lib-pl-fu
     $('#apOut', d).onclick = function () { if (out) out.click(); };
     while (d.firstChild) c.appendChild(d.firstChild);
   }
+
+  /* ---- no copying out of the app: only the fields somebody types in keep their own copy and paste ---- */
+  function typed(t) { return !!(t && t.closest && t.closest('input,textarea')); }
+  ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(function (n) {
+    doc.addEventListener(n, function (e) { var t = e.target; if (!typed(t && t.nodeType === 3 ? t.parentElement : t)) e.preventDefault(); }, true);
+  });
 
   /* ---- offline notice ---- */
   function net() {

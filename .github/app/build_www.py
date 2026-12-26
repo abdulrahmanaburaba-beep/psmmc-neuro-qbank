@@ -35,7 +35,7 @@ sub('<html lang="en">', '<html lang="en" class="cbq-app">')
 sub('content="width=device-width,initial-scale=1"', 'content="width=device-width,initial-scale=1,viewport-fit=cover"')
 cut('<meta name="robots"', '<meta name="referrer"')
 s = re.sub(r'(http-equiv="Content-Security-Policy" content=")([^"]+)"',
-           lambda m: m.group(1) + m.group(2).replace("'self'", "'self' capacitor://localhost https://localhost") + '"', s, count=1)
+           lambda m: m.group(1) + m.group(2).replace("'self'", "'self' capacitor://localhost https://localhost").replace("img-src ", "img-src https://cerebrobanq.com ") + '"', s, count=1)
 cut('<!-- Home Screen. With these', '<meta name="theme-color"')
 cut('<meta name="mobile-web-app-capable"', '<!-- Applied before the first paint')
 cut('<style id="appguide-css">', '.g-logo3d{display:block', '<style id="app-shell-css">\n')
