@@ -26,12 +26,6 @@ html.cbq-app button,html.cbq-app .tabs{-webkit-user-select:none;user-select:none
 #gate .ap-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:13.5px}
 #gate .ap-links a{display:inline-flex;align-items:center;min-height:44px}
 #gate .ap-note{max-width:36ch;margin:0;text-align:center;font-size:12.5px;line-height:1.5;color:var(--faint)}
-.ap-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ap-h{margin:0 0 4px;font-size:14px}
-.ap-p{margin:0 0 11px;font-size:12.5px;line-height:1.55;color:var(--dim)}
-.ap-msg{margin-top:9px;font-size:12.5px;min-height:1.2em}
-#apDelete .ap-danger{color:var(--bad);border-color:var(--bad)}
-#apDelete .ap-danger.solid{background:var(--bad);color:#fff}
 /* a tapped tab must not keep the mouse-over fill */
 html.cbq-app .tabs button:hover,html.cbq-app .tabs button:focus,html.cbq-app .tabs button:active{background:none!important}
 #apStore{position:fixed;inset:0;z-index:69;overflow:auto;background:rgba(5,8,14,.72);display:flex;padding:calc(16px + var(--sat)) 16px calc(16px + var(--sab));-webkit-overflow-scrolling:touch}

@@ -41,6 +41,7 @@
 
   /* ---- Android back button: close what is open, then step back to Practice, then leave ---- */
   function closeTop() {
+    if (window.cbqTourEnd) { window.cbqTourEnd(); return true; }
     var pol = $('#polwrap'); if (pol) { pol.remove(); return true; }
     var rep = $('#apReport'); if (rep) { rep.remove(); return true; }
     var exam = Array.prototype.some.call(doc.body.children, function (e) { return e.style && e.style.position === 'fixed' && e.style.zIndex === '9998'; });
@@ -166,45 +167,14 @@
     return c;
   }
 
-  /* ---- delete my account ---- */
-  function deleteCard() {
-    var c = doc.createElement('div'); c.className = 'card'; c.id = 'apDelete';
-    function rest() {
-      c.innerHTML = '<h3 class="ap-h">Delete my account</h3><p class="ap-p">Erases your account, answers, notes, stars and reading progress.</p>'
-        + '<button id="apDel" class="ap-danger">Delete my account\u2026</button>';
-      $('#apDel', c).onclick = ask;
-    }
-    function ask() {
-      c.innerHTML = '<h3 class="ap-h">Delete your account for good?</h3><p class="ap-p">Everything you have saved is erased and any access time you have left is lost. This cannot be undone. '
-        + 'Payment records are kept where the law requires it.</p><label for="apWord" class="ap-p" style="display:block;margin-bottom:6px">Type DELETE to confirm</label>'
-        + '<input id="apWord" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="10" style="max-width:180px">'
-        + '<div class="ap-row" style="margin-top:12px"><button id="apYes" class="ap-danger solid" disabled>Delete for good</button><button id="apNo">Keep my account</button></div><div class="ap-msg" role="alert"></div>';
-      var w = $('#apWord', c), yes = $('#apYes', c), msg = $('.ap-msg', c);
-      w.oninput = function () { yes.disabled = w.value.trim().toUpperCase() !== 'DELETE'; };
-      $('#apNo', c).onclick = rest;
-      yes.onclick = function () {
-        yes.disabled = true; msg.style.color = 'var(--dim)'; msg.textContent = 'Deleting your account\u2026';
-        window.sb.rpc('delete_my_account', { p_confirm: 'DELETE' }).then(function (r) {
-          if (r.error || !r.data || !r.data.ok) throw new Error((r.data && r.data.reason) || 'Your account could not be deleted. Try again, or write to support@cerebrobanq.com.');
-          return clearReminder().catch(function () {});
-        }).then(function () {
-          return window.sb.auth.signOut({ scope: 'local' }).catch(function () {});
-        }).then(function () {
-          try { Object.keys(localStorage).forEach(function (k) { if (/^(qbank|cbq|sb-)/.test(k)) localStorage.removeItem(k); }); sessionStorage.setItem('cbq.deleted', '1'); } catch (e) {}
-          location.reload();
-        }).catch(function (e) { yes.disabled = false; msg.style.color = 'var(--bad)'; msg.textContent = e.message; });
-      };
-    }
-    rest();
-    return c;
-  }
+  /* the page itself asks and deletes; the phone's own reminder goes with the account */
+  window.cbqBeforeDelete = clearReminder;
 
   function addCards() {
     var v = $('#viewProgress');
-    if (!v || v.classList.contains('hide') || !$('#detailsCard', v) || $('#apDelete', v)) return;
+    if (!v || v.classList.contains('hide') || !$('#detailsCard', v) || $('#apOut', v)) return;
     accountRows();
     if (notes) v.insertBefore(reminderCard(), $('#detailsCard', v));
-    v.appendChild(deleteCard());
   }
 
   /* ---- Apple's and Google's reviewers use the same code screen as everyone. They cannot open our
@@ -270,9 +240,5 @@
     var mo = new MutationObserver(paintBars);
     mo.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
     if ($('#gate')) mo.observe($('#gate'), { attributes: true, attributeFilter: ['class'] });
-    if (sessionStorage.getItem('cbq.deleted')) {
-      sessionStorage.removeItem('cbq.deleted');
-      var g = $('#gatemsg'); g.className = 'msg good'; g.textContent = 'Your account has been deleted.';
-    }
   } catch (e) { if (window.console) console.error('app shell', e); }
 })();
